@@ -5,6 +5,7 @@ from typing import Callable, List
 
 from src.models.base import ScenarioQuestion
 from src.models.session_state import AnswerResult
+from src.ui.DiagramRenderer import DiagramRenderer, match_diagram_id
 from src.ui.theme import Theme, make_button
 
 
@@ -196,6 +197,8 @@ class ScenarioView(tk.Frame):
             active_bg=Theme.DANGER,
         ).pack(side=tk.LEFT)
 
+        self.diagram_renderer = DiagramRenderer(self.solution_frame, width=480, height=220)
+
     def load_question(self, question: ScenarioQuestion, pack_title: str) -> None:
         self.question = question
         self.revealed = False
@@ -240,6 +243,7 @@ class ScenarioView(tk.Frame):
             chk.pack(fill=tk.X, pady=2)
 
         self.solution_label.config(text=question.model_solution)
+        self.diagram_renderer.pack_forget()
         self.solution_frame.pack_forget()
         self.reveal_btn.config(state=tk.NORMAL)
         self.next_btn.config(text="Skip / Next")
@@ -248,6 +252,11 @@ class ScenarioView(tk.Frame):
         if self.question is None or self.revealed:
             return
         self.revealed = True
+        diagram_id = match_diagram_id(self.question.tags, self.question.prompt)
+        if diagram_id and self.diagram_renderer.render(diagram_id):
+            self.diagram_renderer.pack(fill=tk.X, pady=(10, 0))
+        else:
+            self.diagram_renderer.pack_forget()
         self.reveal_btn.config(state=tk.DISABLED)
         self.solution_frame.pack(fill=tk.BOTH, expand=True)
 

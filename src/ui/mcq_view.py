@@ -1,15 +1,17 @@
-"""Rapid-Fire Mode (Multiple Choice) view."""
+"""Rapid-Fire Mode (Multiple Choice) view with randomized option shuffling."""
 
+import random
 import tkinter as tk
 from typing import Callable, List
 
 from src.models.base import MultipleChoiceQuestion
 from src.models.session_state import AnswerResult
+from src.ui.DiagramRenderer import DiagramRenderer, match_diagram_id
 from src.ui.theme import Theme, make_button
 
 
 class MultipleChoiceView(tk.Frame):
-    """Four-option multiple choice drill with instant distractor feedback."""
+    """Four-option multiple choice drill with shuffled options and visual diagrams."""
 
     def __init__(
         self,
@@ -23,6 +25,8 @@ class MultipleChoiceView(tk.Frame):
         self.question: MultipleChoiceQuestion | None = None
         self.answered = False
         self.option_buttons: List[tk.Button] = []
+        self.shuffled_options: List[str] = []
+        self.shuffled_correct_index: int = 0
 
         self._build_ui()
 
@@ -119,6 +123,15 @@ class MultipleChoiceView(tk.Frame):
         )
         self.result_banner.pack(fill=tk.X, pady=(0, 8))
 
+        tk.Label(
+            self.feedback_frame,
+            text="The Short Answer:",
+            bg=Theme.BG_CARD,
+            fg=Theme.ACCENT_HOVER,
+            font=Theme.font(10, bold=True),
+            anchor="w",
+        ).pack(fill=tk.X)
+
         self.explanation_label = tk.Label(
             self.feedback_frame,
             text="",
@@ -129,7 +142,7 @@ class MultipleChoiceView(tk.Frame):
             anchor="w",
             wraplength=760,
         )
-        self.explanation_label.pack(fill=tk.X, pady=(0, 8))
+        self.explanation_label.pack(fill=tk.X, pady=(2, 10))
 
         self.distractors_label = tk.Label(
             self.feedback_frame,
@@ -143,6 +156,8 @@ class MultipleChoiceView(tk.Frame):
         )
         self.distractors_label.pack(fill=tk.X, pady=(0, 10))
 
+        self.diagram_renderer = DiagramRenderer(self.feedback_frame, width=480, height=220)
+
         self.next_btn = make_button(
             self.feedback_frame,
             text="Hit Me (Next)",
@@ -150,11 +165,20 @@ class MultipleChoiceView(tk.Frame):
             bg=Theme.ACCENT,
             active_bg=Theme.ACCENT_HOVER,
         )
-        self.next_btn.pack(anchor="e")
+        self.next_btn.pack(anchor="e", pady=(8, 0))
 
     def load_question(self, question: MultipleChoiceQuestion, pack_title: str) -> None:
         self.question = question
         self.answered = False
+
+        indexed = list(enumerate(question.options))
+        random.shuffle(indexed)
+        self.shuffled_options = [opt for _, opt in indexed]
+        self.shuffled_correct_index = next(
+            pos
+            for pos, (orig_idx, _) in enumerate(indexed)
+            if orig_idx == question.correct_index
+        )
 
         tags_str = ", ".join(question.tags) if question.tags else "General"
         self.meta_label.config(
@@ -164,9 +188,9 @@ class MultipleChoiceView(tk.Frame):
 
         labels = ["A", "B", "C", "D"]
         for idx, btn in enumerate(self.option_buttons):
-            if idx < len(question.options):
+            if idx < len(self.shuffled_options):
                 btn.config(
-                    text=f"[{labels[idx]}]  {question.options[idx]}",
+                    text=f"[{labels[idx]}]  {self.shuffled_options[idx]}",
                     bg=Theme.BG_CARD,
                     fg=Theme.TEXT_PRIMARY,
                     highlightbackground=Theme.BORDER,
@@ -176,19 +200,20 @@ class MultipleChoiceView(tk.Frame):
             else:
                 btn.pack_forget()
 
+        self.diagram_renderer.pack_forget()
         self.feedback_frame.pack_forget()
 
     def select_option(self, index: int) -> None:
         if self.question is None or self.answered:
             return
-        if index < 0 or index >= len(self.question.options):
+        if index < 0 or index >= len(self.shuffled_options):
             return
 
         self.answered = True
-        is_correct = index == self.question.correct_index
+        is_correct = index == self.shuffled_correct_index
 
         for idx, btn in enumerate(self.option_buttons):
-            if idx == self.question.correct_index:
+            if idx == self.shuffled_correct_index:
                 btn.config(
                     bg=Theme.SUCCESS_BG,
                     fg=Theme.SUCCESS,
@@ -207,7 +232,7 @@ class MultipleChoiceView(tk.Frame):
             )
             outcome = AnswerResult.CORRECT
         else:
-            correct_letter = ["A", "B", "C", "D"][self.question.correct_index]
+            correct_letter = ["A", "B", "C", "D"][self.shuffled_correct_index]
             self.result_banner.config(
                 text=f"Wrong - Correct answer is {correct_letter}",
                 bg=Theme.DANGER_BG,
@@ -222,8 +247,14 @@ class MultipleChoiceView(tk.Frame):
         else:
             self.distractors_label.config(text="")
 
+        diagram_id = match_diagram_id(self.question.tags, self.question.prompt)
+        if diagram_id and self.diagram_renderer.render(diagram_id):
+            self.diagram_renderer.pack(fill=tk.X, pady=(4, 6))
+        else:
+            self.diagram_renderer.pack_forget()
+
         self.feedback_frame.pack(fill=tk.BOTH, expand=True)
-        self.on_record(self.question, outcome, self.question.options[index])
+        self.on_record(self.question, outcome, self.shuffled_options[index])
 
     def trigger_primary_action(self) -> None:
         if self.answered:

@@ -11,6 +11,7 @@ from src.models.base import (
     Question,
     ScenarioQuestion,
 )
+from src.ui.dictionary_view import DictionaryModal
 from src.ui.hit_me_view import HitMeView
 from src.ui.mcq_view import MultipleChoiceView
 from src.ui.scenario_view import ScenarioView
@@ -76,6 +77,15 @@ class AppWindow(tk.Tk):
             active_bg=Theme.WARNING,
         )
         self.good_game_btn.pack(side=tk.RIGHT)
+
+        self.dictionary_btn = make_button(
+            topbar,
+            text="Dictionary",
+            command=self._open_dictionary,
+            bg=Theme.BG_ELEVATED,
+            active_bg=Theme.ACCENT,
+        )
+        self.dictionary_btn.pack(side=tk.RIGHT, padx=(0, 8))
 
         # Body split: sidebar + main content
         body = tk.Frame(self, bg=Theme.BG_DARK)
@@ -306,15 +316,28 @@ class AppWindow(tk.Tk):
             anchor="w",
         ).pack(fill=tk.X, pady=(0, 18))
 
+        btn_row = tk.Frame(card, bg=Theme.BG_CARD)
+        btn_row.pack(anchor="w")
+
         make_button(
-            card,
+            btn_row,
             text="Hit Me! (Start Round)",
             command=self._start_round,
             bg=Theme.ACCENT,
             active_bg=Theme.ACCENT_HOVER,
             font_size=12,
             pady=10,
-        ).pack(anchor="w")
+        ).pack(side=tk.LEFT, padx=(0, 10))
+
+        make_button(
+            btn_row,
+            text="Open Dictionary",
+            command=self._open_dictionary,
+            bg=Theme.BG_ELEVATED,
+            active_bg=Theme.ACCENT,
+            font_size=12,
+            pady=10,
+        ).pack(side=tk.LEFT)
 
         return frame
 
@@ -428,3 +451,8 @@ class AppWindow(tk.Tk):
         session = self.manager.end_session()
         self.summary_view.load_summary(session)
         self._show_view("summary")
+
+    def _open_dictionary(self) -> None:
+        modal = DictionaryModal(self)
+        modal.transient(self)
+        modal.focus_set()

@@ -1,0 +1,271 @@
+{
+  "terms": [
+    {
+      "id": "pwm",
+      "term": "PWM (Pulse-Width Modulation)",
+      "keywords": ["pwm", "duty cycle", "motor speed", "brightness", "torque"],
+      "diagram_id": "pwm",
+      "short_answer": "PWM controls average motor speed or LED brightness by flipping full power ON and OFF super fast.",
+      "how_it_works": [
+        "Instead of lowering voltage (which makes a motor weak and stall), PWM sends full-strength bursts of electricity.",
+        "The duty cycle is just the percentage of time the power stays ON in each slice (25% = slow, 75% = fast).",
+        "Analogy: Tapping a car's gas pedal to the floor in quick rhythms instead of barely pressing it."
+      ],
+      "memory_hook": "Full power in fast slices = slow speed WITHOUT losing muscle."
+    },
+    {
+      "id": "quadrature_encoder",
+      "term": "Quadrature Encoder",
+      "keywords": ["encoder", "incremental", "channel a", "channel b", "direction", "odometry"],
+      "diagram_id": "quadrature_encoder",
+      "short_answer": "A wheel or shaft sensor with two offset pulse tracks (A and B) so it can count speed AND tell forward from backward.",
+      "how_it_works": [
+        "A single pulse sensor counts clicks, so it knows how fast you spin, not which way.",
+        "Quadrature adds a second sensor shifted by a quarter step (90 degrees).",
+        "If Channel A ticks before Channel B, you are spinning clockwise; if B ticks first, you reversed."
+      ],
+      "memory_hook": "Two staggered tracks: whichever wave wakes up first tells you the direction."
+    },
+    {
+      "id": "gray_code",
+      "term": "Gray Code vs. Standard Binary",
+      "keywords": ["gray code", "binary", "absolute encoder", "0111", "1000", "glitch"],
+      "diagram_id": "gray_code",
+      "short_answer": "Gray code is a counting pattern where only ONE bit changes between adjacent steps, preventing wild position glitches.",
+      "how_it_works": [
+        "In normal binary, going from 7 (0111) to 8 (1000) flips all 4 bits at the exact same time.",
+        "If one sensor reads a split second late, the arm briefly sees 0000 or 1111 and jerks violently.",
+        "Gray code orders numbers so every neighbor differs by just 1 bit, so tiny skew only reads 7 or 8."
+      ],
+      "memory_hook": "One bit at a time = zero wild jumps."
+    },
+    {
+      "id": "i2c_vs_spi",
+      "term": "I2C vs. SPI Buses",
+      "keywords": ["i2c", "spi", "sda", "scl", "mosi", "miso", "cs", "bus", "pull-up"],
+      "diagram_id": "i2c_vs_spi",
+      "short_answer": "I2C saves pins using 2 shared wires and device addresses; SPI is much faster using extra Chip Select wires.",
+      "how_it_works": [
+        "I2C uses only SDA (data) and SCL (clock) plus pull-up resistors, calling each sensor by a 7-bit address (watch out for duplicate addresses!).",
+        "SPI shares clock and data lines too, but needs a separate Chip Select (CS) wire for every device you plug in.",
+        "Analogy: I2C is a party line where you say someone's name; SPI is tapping a specific person on the shoulder."
+      ],
+      "memory_hook": "I2C = 2 wires + addresses (tidy); SPI = extra CS wires + high speed."
+    },
+    {
+      "id": "h_bridge_flyback",
+      "term": "H-Bridge & Flyback Diode",
+      "keywords": ["h-bridge", "flyback", "diode", "shoot-through", "inductive", "reverse"],
+      "diagram_id": "h_bridge",
+      "short_answer": "An H-bridge uses 4 switches to reverse motor spin, and flyback diodes catch dangerous voltage spikes when motors turn off.",
+      "how_it_works": [
+        "Closing one diagonal pair of switches pushes current left-to-right; closing the opposite pair pushes it right-to-left.",
+        "Never close top and bottom switches on the same side together (that short-circuits the battery, called shoot-through).",
+        "Spinning motor coils hate stopping suddenly and kick back a voltage spike; a flyback diode gives that spike a safe loop to fade out."
+      ],
+      "memory_hook": "Diagonal switches steer; flyback diodes catch the turn-off kick."
+    },
+    {
+      "id": "pid_control",
+      "term": "PID Control (P, PD, PID)",
+      "keywords": ["pid", "proportional", "derivative", "integral", "overshoot", "oscillation", "windup"],
+      "diagram_id": "p_vs_pd",
+      "short_answer": "A feedback loop that steers toward a target using present error (P), past buildup (I), and approach speed (D).",
+      "how_it_works": [
+        "P (Proportional) pushes harder the farther you are from the target, like a spring. Too much P makes you swing wildly past the line.",
+        "D (Derivative) watches how fast you are rushing in and taps the brakes early so you do not overshoot.",
+        "I (Integral) adds up tiny leftover errors over time to fix stubborn sag (like gravity), though clamping prevents integral windup."
+      ],
+      "memory_hook": "P = spring, D = shock absorber, I = stubbornness fixer."
+    },
+    {
+      "id": "potential_fields",
+      "term": "Potential Fields",
+      "keywords": ["potential field", "attraction", "repulsion", "uniform", "tangential", "local minimum"],
+      "diagram_id": "potential_fields",
+      "short_answer": "A reactive navigation trick that treats goals like magnets pulling you in and obstacles like magnets pushing you away.",
+      "how_it_works": [
+        "Every sensor reading creates a push or pull arrow, and you simply add all the arrows together to pick your steering direction.",
+        "Uniform fields push steadily down a hallway; tangential fields swirl around obstacles.",
+        "Watch out: if a goal pull and obstacle push cancel out evenly, the platform gets stuck in a dead spot (local minimum)."
+      ],
+      "memory_hook": "Add up invisible magnet arrows, but watch out for balanced dead spots."
+    },
+    {
+      "id": "c_space",
+      "term": "C-Space (Configuration Space) Inflation",
+      "keywords": ["c-space", "configuration space", "inflate", "obstacle", "radius", "path planning"],
+      "diagram_id": "c_space",
+      "short_answer": "Grow every wall on the map by your platform's radius so the planner can treat the whole machine as a single dot.",
+      "how_it_works": [
+        "Checking if a wide chassis fits around every corner during path search is slow and messy.",
+        "Instead, puff every obstacle outward by radius r once before planning.",
+        "Any path a tiny point can take on the puffed map is guaranteed safe for the real body."
+      ],
+      "memory_hook": "Puff the walls, shrink the platform to a dot."
+    },
+    {
+      "id": "grid_vs_quadtree",
+      "term": "Regular Grid vs. Quadtree",
+      "keywords": ["grid", "quadtree", "raster", "occupancy", "memory", "map"],
+      "diagram_id": "grid_vs_quadtree",
+      "short_answer": "Regular grids slice the whole map into tiny equal squares; quadtrees only split squares where walls actually exist.",
+      "how_it_works": [
+        "A fine regular grid wastes huge memory storing millions of identical 'empty floor' squares in big rooms.",
+        "A quadtree keeps giant empty areas as one big block and splits into 4 smaller boxes only along obstacle edges.",
+        "Analogy: Zooming in with fine detail only on the coastline instead of mapping every drop of open ocean."
+      ],
+      "memory_hook": "Quadtrees stay chunky in open space and sharp near walls."
+    },
+    {
+      "id": "lora_vs_mesh",
+      "term": "LoRa vs. Mesh & Inverse Square Law",
+      "keywords": ["lora", "mesh", "zigbee", "thread", "inverse square", "range", "wifi"],
+      "diagram_id": "inverse_square",
+      "short_answer": "LoRa whispers slowly over kilometers in one hop; Mesh relays short hops through neighbors so radios do not have to shout.",
+      "how_it_works": [
+        "Radio strength drops super fast with distance and walls, so cranking up power on one hub drains batteries fast.",
+        "Mesh (Zigbee/Thread) passes messages hop-by-hop across plugged-in devices at low power.",
+        "LoRa uses special slow, long-range radio waves to reach kilometers on a tiny battery, ideal for sparse outdoor sensors."
+      ],
+      "memory_hook": "Mesh = relay race across rooms; LoRa = slow foghorn across fields."
+    },
+    {
+      "id": "imu",
+      "term": "IMU (Inertial Measurement Unit)",
+      "keywords": ["imu", "accelerometer", "gyroscope", "magnetometer", "drift"],
+      "diagram_id": null,
+      "short_answer": "A combo chip that fuses an accelerometer (gravity/tilt) and gyroscope (spin rate) to track orientation.",
+      "how_it_works": [
+        "Accelerometers know which way is down (no long-term drift), but shake noisily whenever you bump or accelerate.",
+        "Gyroscopes are smooth short-term, but slowly drift off-course as tiny errors add up.",
+        "Combining both cancels the shake and stops the drift (add a magnetometer for compass heading)."
+      ],
+      "memory_hook": "Accel anchors 'down'; Gyro tracks fast turns."
+    },
+    {
+      "id": "dof_holonomic",
+      "term": "DOF, CDOF & Holonomic vs. Non-Holonomic",
+      "keywords": ["dof", "cdof", "holonomic", "non-holonomic", "redundant", "omniwheel"],
+      "diagram_id": null,
+      "short_answer": "Holonomic platforms can slide in any direction immediately (CDOF = DOF); non-holonomic ones like cars must turn and maneuver (CDOF < DOF).",
+      "how_it_works": [
+        "A rigid object in 3D has 6 DOF: X/Y/Z movement plus roll/pitch/yaw rotation.",
+        "On a 2D floor (3 DOF), omniwheels have 3 controllable axes (holonomic), while a car only has gas + steering (2 CDOF, non-holonomic).",
+        "Redundant arms have MORE joints than needed (e.g., 7 joints for a 6-DOF pose), letting elbows dodge obstacles."
+      ],
+      "memory_hook": "Omniwheels crab-walk (holonomic); cars parallel-park (non-holonomic)."
+    },
+    {
+      "id": "slam",
+      "term": "SLAM (Simultaneous Localization & Mapping)",
+      "keywords": ["slam", "localization", "mapping", "coverage", "odometry"],
+      "diagram_id": null,
+      "short_answer": "Building a map of an unknown place while figuring out where you are on that map at the same time.",
+      "how_it_works": [
+        "Localization = you have a map, find yourself. Mapping = you know your pose, draw the map. Coverage = visit every spot.",
+        "SLAM has neither: you explore, spot landmarks, and fix your own drift whenever you revisit a familiar corner (loop closure)."
+      ],
+      "memory_hook": "Drawing the treasure map while walking blindfolded through the maze."
+    },
+    {
+      "id": "spa_strips",
+      "term": "Sense-Plan-Act (SPA) & STRIPS",
+      "keywords": ["spa", "sense-plan-act", "deliberative", "strips", "frame problem", "brittle"],
+      "diagram_id": null,
+      "short_answer": "A deliberative loop that reads sensors, builds a full world model, plans every step with rules (STRIPS), and then acts.",
+      "how_it_works": [
+        "STRIPS lists preconditions, what gets added, and what gets deleted for each action.",
+        "The Frame Problem is the huge headache of tracking everything that did NOT change after every single move.",
+        "Pure SPA is slow and brittle: if someone closes a door mid-plan, the whole script breaks."
+      ],
+      "memory_hook": "Think everything through first -> great on paper, fragile in traffic."
+    },
+    {
+      "id": "fap_subsumption",
+      "term": "Reactive Rules, FAPs & Subsumption",
+      "keywords": ["fap", "fixed-action pattern", "taxis", "reflex", "subsumption", "reactive"],
+      "diagram_id": null,
+      "short_answer": "Fast, map-free reflexes where sensors trigger actions directly, with higher safety layers overriding lower layers.",
+      "how_it_works": [
+        "A reflex reacts instantly; a taxis steers toward/away from light or smell; a Fixed-Action Pattern (FAP) keeps running a short sequence after the trigger ends.",
+        "Subsumption stacks simple behaviors in parallel so an emergency 'avoid wall' layer can hijack 'wander forward' in milliseconds."
+      ],
+      "memory_hook": "No map, no overthinking: survival reflexes always win."
+    },
+    {
+      "id": "optical_flow_vision",
+      "term": "Background Subtraction vs. Optical Flow",
+      "keywords": ["background subtraction", "optical flow", "machine vision", "sobel", "laplacian", "awb"],
+      "diagram_id": null,
+      "short_answer": "Background subtraction spots moving objects from a fixed camera; optical flow tracks pixel motion when the camera itself is moving.",
+      "how_it_works": [
+        "If you mount a camera on a moving cart, the whole wall shifts every frame, breaking background subtraction.",
+        "Optical flow measures which way textures are sliding across the screen (just like an optical mouse or hovering drone).",
+        "Tip: Lock Auto White Balance (AWB) and use HSV color space so afternoon sunlight does not ruin color tracking."
+      ],
+      "memory_hook": "Parked camera = background subtraction; moving camera = optical flow."
+    },
+    {
+      "id": "senses_types",
+      "term": "Exteroception, Proprioception & Interoception",
+      "keywords": ["exteroception", "proprioception", "interoception", "active", "passive"],
+      "diagram_id": null,
+      "short_answer": "Sensing the outside world (exteroception), your own body joints (proprioception), and internal health like battery (interoception).",
+      "how_it_works": [
+        "Exteroception: cameras, ultrasonic, ToF lasers, bump switches.",
+        "Proprioception: wheel encoders, arm potentiometers, IMUs.",
+        "Interoception: battery voltage, motor temperature, current draw."
+      ],
+      "memory_hook": "Extero = outside, Proprio = posture, Intero = internal health."
+    },
+    {
+      "id": "mcu_vs_sbc",
+      "term": "MCU vs. SBC (Brain Selection)",
+      "keywords": ["mcu", "sbc", "arduino", "esp32", "raspberry pi", "real-time"],
+      "diagram_id": null,
+      "short_answer": "Pick a microcontroller (MCU) for exact motor/sensor timing and reliability; pick a Single-Board Computer (SBC) only for heavy vision or web apps.",
+      "how_it_works": [
+        "MCUs run one tight loop directly on hardware: microsecond stepper timing, built-in ADCs, tiny power draw, no OS crashes.",
+        "SBCs run Linux, which can stutter during stepper pulses and corrupt SD cards if power cuts out."
+      ],
+      "memory_hook": "MCU = reliable reflexes; SBC = heavy thinking."
+    },
+    {
+      "id": "edge_vs_cloud",
+      "term": "Edge vs. Cloud Computing & Sleep Modes",
+      "keywords": ["edge", "cloud", "quiescent", "sleep", "watchdog", "matter", "thread"],
+      "diagram_id": null,
+      "short_answer": "Edge hubs run automations locally in milliseconds even without internet; cloud servers add remote access at the cost of latency and outages.",
+      "how_it_works": [
+        "Keep safety rules, lights, and locks on a local edge hub (using Matter/Thread/Zigbee) so Wi-Fi/ISP drops never break your home.",
+        "For battery sensors, use deep sleep + low quiescent-current regulators + a watchdog timer so a frozen chip reboots itself."
+      ],
+      "memory_hook": "Local edge = fast & offline-proof; deep sleep = years on a battery."
+    },
+    {
+      "id": "voronoi_meadow",
+      "term": "Voronoi Graphs & Meadow Maps",
+      "keywords": ["voronoi", "gvg", "meadow map", "string-tightening", "topological"],
+      "diagram_id": null,
+      "short_answer": "Voronoi paths stay as far from walls as possible for safety; Meadow Maps cut open rooms into convex polygons for short, fast paths.",
+      "how_it_works": [
+        "Generalized Voronoi Graphs trace the exact middle line between obstacles, giving maximum clearance when sensors are noisy.",
+        "Meadow Maps split free floor into convex shapes (where any straight line is safe) and pull the path tight like a string."
+      ],
+      "memory_hook": "Voronoi = hug the middle for safety; Meadow = pull the string tight for speed."
+    },
+    {
+      "id": "stigmergy_rtk",
+      "term": "Stigmergy & RTK GPS",
+      "keywords": ["stigmergy", "rtk", "gps", "multi-agent", "centralized", "distributed"],
+      "diagram_id": null,
+      "short_answer": "Stigmergy coordinates teams indirectly by leaving clues in the environment; RTK GPS uses a fixed base station for centimeter outdoor accuracy.",
+      "how_it_works": [
+        "Instead of flooding Wi-Fi with messages, stigmergic agents sense physical markers or changes left by teammates (like ant pheromones).",
+        "Standard GPS drifts by meters; RTK GPS puts a stationary base station nearby to broadcast real-time error fixes."
+      ],
+      "memory_hook": "Stigmergy = leave notes on the floor; RTK = local base station sharpens GPS to centimeters."
+    }
+  ]
+}

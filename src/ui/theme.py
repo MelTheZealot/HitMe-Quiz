@@ -14,9 +14,9 @@ class Theme:
     BG_INPUT = "#151922"
 
     BORDER = "#2e3648"
-    TEXT_PRIMARY = "#eef2f7"
-    TEXT_SECONDARY = "#b0bac9"
-    TEXT_MUTED = "#7d8899"
+    TEXT_PRIMARY = "#e6ebf2"
+    TEXT_SECONDARY = "#b8c2d1"
+    TEXT_MUTED = "#8894a6"
 
     ACCENT = "#4f8cff"
     ACCENT_HOVER = "#6aa0ff"
@@ -27,14 +27,29 @@ class Theme:
     DANGER = "#e74c3c"
     DANGER_BG = "#3b1b1c"
 
-    @staticmethod
-    def font_family() -> str:
+    _cached_font_family: str | None = None
+
+    @classmethod
+    def font_family(cls) -> str:
+        if cls._cached_font_family is not None:
+            return cls._cached_font_family
+        try:
+            import tkinter.font as tkfont
+            available = {f.lower(): f for f in tkfont.families()}
+            for candidate in ("opendyslexic", "arial", "helvetica", "segoe ui", "dejavu sans"):
+                if candidate in available:
+                    cls._cached_font_family = available[candidate]
+                    return cls._cached_font_family
+        except Exception:
+            pass
         sys_name = platform.system()
         if sys_name == "Windows":
-            return "Segoe UI"
-        if sys_name == "Darwin":
-            return "Helvetica Neue"
-        return "DejaVu Sans"
+            cls._cached_font_family = "Arial"
+        elif sys_name == "Darwin":
+            cls._cached_font_family = "Helvetica"
+        else:
+            cls._cached_font_family = "DejaVu Sans"
+        return cls._cached_font_family
 
     @classmethod
     def font(cls, size: int = 11, bold: bool = False) -> tuple:

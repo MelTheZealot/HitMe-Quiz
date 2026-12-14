@@ -6,6 +6,7 @@ from typing import Callable
 from src.engine.evaluator import EvaluationResult
 from src.models.base import HitMeQuestion
 from src.models.session_state import AnswerResult
+from src.ui.DiagramRenderer import DiagramRenderer, match_diagram_id
 from src.ui.theme import Theme, make_button
 
 
@@ -228,6 +229,8 @@ class HitMeView(tk.Frame):
         )
         self.btn_wrong.pack(side=tk.LEFT)
 
+        self.diagram_renderer = DiagramRenderer(self.feedback_frame, width=480, height=220)
+
     def load_question(self, question: HitMeQuestion, pack_title: str) -> None:
         """Populate view with a new HitMeQuestion."""
         self.question = question
@@ -244,6 +247,7 @@ class HitMeView(tk.Frame):
         self.answer_text.delete("1.0", tk.END)
         self.answer_text.focus_set()
 
+        self.diagram_renderer.pack_forget()
         self.feedback_frame.pack_forget()
         self.check_btn.config(state=tk.NORMAL)
         self.hit_me_btn.config(text="Skip / Hit Me")
@@ -292,6 +296,12 @@ class HitMeView(tk.Frame):
             self.bullets_label.config(text=f"Key Points:\n{bullets}")
         else:
             self.bullets_label.config(text="")
+
+        diagram_id = match_diagram_id(self.question.tags, self.question.prompt)
+        if diagram_id and self.diagram_renderer.render(diagram_id):
+            self.diagram_renderer.pack(fill=tk.X, pady=(10, 0))
+        else:
+            self.diagram_renderer.pack_forget()
 
         self.check_btn.config(state=tk.DISABLED)
         self.feedback_frame.pack(fill=tk.BOTH, expand=True)

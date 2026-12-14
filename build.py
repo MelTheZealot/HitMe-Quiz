@@ -9,15 +9,15 @@ from pathlib import Path
 
 def main() -> int:
     root = Path(__file__).resolve().parent
-    packs_dir = root / "data" / "packs"
+    data_dir = root / "data"
     entry = root / "main.py"
 
-    if not packs_dir.exists():
-        print("Error: data/packs directory not found.", file=sys.stderr)
+    if not data_dir.exists():
+        print("Error: data directory not found.", file=sys.stderr)
         return 1
 
     sep = ";" if platform.system() == "Windows" else ":"
-    add_data_arg = f"{packs_dir}{sep}data/packs"
+    add_data_arg = f"{data_dir}{sep}data"
 
     cmd = [
         sys.executable,

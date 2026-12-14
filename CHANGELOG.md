@@ -4,6 +4,13 @@ All notable updates to HitMe-Quiz are documented in this file.
 
 ## Patch History
 
+### v1.2.0 - 2026-12-14
+- Fixed Rapid-Fire MCQ answer shuffling so options are randomized every time a question loads and the correct index is tracked dynamically.
+- Added a searchable Dictionary button next to Good Game (and on the Welcome screen) backed by `data/dictionary.json`, with live search across terms, abbreviations, and keywords.
+- Added 10 programmatic, offline high-contrast visual diagrams in `src/ui/DiagramRenderer.py` (PWM duty cycles, quadrature channels, binary vs. Gray code, I2C vs. SPI, H-bridge & flyback diodes, P vs. PD oscillation, potential fields, C-Space inflation, regular grid vs. quadtree, and Inverse Square Law / mesh hops), shown in both the Dictionary and quiz feedback.
+- Updated explanations and Dictionary entries to plain-English, dyslexia-friendly layouts (short answer, how it works with analogies, and memory hooks) using soft off-white dark mode and clean sans-serif typography.
+- Updated `build.py` to bundle the entire `data/` directory (including `data/dictionary.json`) for Linux, Windows, and macOS releases.
+
 ### v1.1.0 - 2026-12-14
 - Audited all 10 JSON topic packs and removed or rewrote formula-memorization and numeric calculation questions to match practical, conceptual exam reasoning.
 - Replaced equation-heavy prompts (diverging beam area math, ultrasonic distance formula, gear ratio arithmetic, linear regulator wattage math, stall current arithmetic, Inverse Square Law math, and 2-DOF trigonometry/pulse-width calculations) with applied design trade-offs and troubleshooting scenarios.
