@@ -291,6 +291,39 @@
         "Runs rules and MQTT/local hub on an edge server (e.g., Raspberry Pi/PLC) controlling fans/valves locally without cloud."
       ],
       "model_solution": "1) Protocol: Use LoRa (easily spans 200 m through humid foliage at microamp sleep) or a Zigbee/Thread mesh where mains-powered fan controllers act as routers for battery sensors. Wi-Fi's high power and 2.4 GHz attenuation make it poor for 1-year batteries.\n2) Power: Deep-sleep the MCU (<15 uA) using a low-quiescent regulator; wake via RTC every 5 minutes, power the soil sensor briefly via a GPIO/MOSFET (preventing probe electrolysis), send a compact binary packet, and sleep immediately.\n3) Offline resilience: Run the MQTT broker, state persistence, and if-then fan/irrigation rules on a local edge controller inside the greenhouse so climate control never depends on cloud internet."
+    },
+    {
+      "id": "aut_19",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["lora", "mesh", "wireless"],
+      "prompt": "Compare LoRa vs. Mesh Networking (e.g., Zigbee/Thread) as two different strategies for extending wireless range.",
+      "model_answer": "LoRa extends point-to-point range directly (kilometers) via sub-GHz spread-spectrum radio modulation at very low bitrates and low power, typically in a star topology to a gateway. Mesh networking uses higher-frequency short-range radios (e.g., 2.4 GHz) and extends coverage by having intermediate mains-powered nodes relay packets hop-by-hop, overcoming obstacles and inverse-square attenuation at the cost of routing overhead.",
+      "key_concepts": ["lora|long-range|modulation|low bandwidth", "mesh|hop-by-hop|relay|intermediate", "star|gateway", "power|obstacles"],
+      "bullet_points": [
+        "LoRa shines for sparse outdoor nodes kilometers apart; Mesh shines inside dense buildings with many mains-powered nodes."
+      ]
+    },
+    {
+      "id": "aut_20",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["gantry", "greenhouse", "system design", "mcu vs sbc"],
+      "prompt": "Multi-Part System Design: Automated Greenhouse Watering Gantry",
+      "scenario_context": "You are designing an overhead 2-axis (X/Y) gantry that automatically travels across a humid greenhouse bed, checks soil moisture at each plant pot, and dispenses measured water only to dry pots.",
+      "parts": [
+        "Sensing: Choose sensors for gantry positioning/safety and for plant watering decisions.",
+        "Actuation: Choose actuators and transmissions for 2D gantry motion and controlled water delivery.",
+        "Mechanical & Electrical Wiring: Specify how to protect moving cables and electronics from flex fatigue and greenhouse humidity.",
+        "Brain Choice: Choose an MCU vs. an SBC and justify based on real-time determinism, power, and task complexity."
+      ],
+      "rubric_items": [
+        "Sensing: X and Y home limit switches (for startup homing after power loss) plus capacitive soil moisture probe (or flow sensor).",
+        "Actuation: Stepper motors with belt-and-pulley or lead screws for accurate 2D positioning, plus a solenoid valve (gravity/pressurized line) or small DC peristaltic/water pump with flyback diode.",
+        "Wiring/Enclosure: Strain relief, cable drag chains or coiled cables to prevent wire/solder fatigue, clamps, and waterproof/IP-rated sealed enclosures.",
+        "Brain Choice: Selects an MCU (e.g., Arduino/ESP32) for deterministic stepper pulsing, simple ADC soil reads, low cost/power, and no OS crashes (SBC is overkill unless adding camera vision or a heavy local web UI)."
+      ],
+      "model_solution": "1) Sensing: Place normally-closed home limit switches on both X and Y axes so the gantry zeros reliably on every boot, paired with a lowered capacitive soil moisture probe (resisting corrosion better than bare resistive probes).\n2) Actuation: Drive X and Y axes with stepper motors on timing belts or lead screws (accurate open-loop positioning once homed), and dispense water using a 12 V solenoid valve or DC pump controlled via a MOSFET with a flyback diode.\n3) Mechanical/Electrical Reliability: Route moving motor/sensor cables through flexible cable drag chains (or coiled harnesses) with strain-relief clamps so repeated travel never snaps conductors or pulls solder joints; house controllers in gasketed waterproof enclosures.\n4) Brain Choice: Use a microcontroller (e.g., ESP32 or Arduino) rather than an SBC. Steppers and limit switches need deterministic microsecond timing and simple ADC reads without Linux OS jitter, high idle power, or SD-card corruption risk (only add an SBC if you later introduce camera plant-health vision)."
     }
   ]
 }

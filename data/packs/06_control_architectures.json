@@ -315,6 +315,25 @@
         "Mentions avoiding abrupt power cuts on SBC (SD card/filesystem corruption) by signaling clean OS shutdown via GPIO/serial before power-off."
       ],
       "model_solution": "1) Layers: Deliberative computes multi-room delivery order and topological paths. Sequencing feeds one waypoint at a time, monitors progress, and triggers replanning if an aisle stays blocked. Reactive runs high-rate lidar/bump safety reflexes.\n2) Resumable guarded control: If a person steps out, the reactive layer immediately halts/swerves (overriding both the sequencer and any remote operator) while preserving the sequencer's current waypoint state so the task resumes or replans cleanly once safe.\n3) Safe SBC shutdown: When interoceptive battery monitoring hits critical voltage, a supervisory microcontroller signals the SBC to run a clean OS shutdown (`shutdown -h now`) and waits for a heartbeat-off before cutting main power, preventing filesystem corruption."
+    },
+    {
+      "id": "arc_21",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["reactive", "corner trap", "state flags"],
+      "prompt": "The 90-Degree Corner Trap",
+      "scenario_context": "A stateless reactive platform has left and right front bump switches wired to a simple lookup table: 'left hit -> turn right 30 deg', 'right hit -> turn left 30 deg', 'both hit -> back up'. When it enters a 90-degree room corner, it bounces left-right-left-right forever.",
+      "parts": [
+        "Explain why the stateless S-R rules get trapped in a 90-degree corner.",
+        "Describe how adding a virtual state flag (such as 'last_turn') breaks the infinite loop.",
+        "Identify the key scalability trade-off of adding state flags to a reactive lookup table."
+      ],
+      "rubric_items": [
+        "Explains symmetric alternation: hitting left turns right into the other wall, which triggers right -> turn left back into the first wall.",
+        "Adds a virtual state flag (e.g., 'last_turn' or 'recent_bump' timer) acting as a virtual sensor input to trigger a larger escape turn (e.g., 120-180 deg) when alternating hits occur.",
+        "Identifies the trade-off: each added state flag multiplies the size/dimensionality of the reactive S-R lookup table (combinatorial growth)."
+      ],
+      "model_solution": "1) Why it loops: Without memory, each wall hit looks like a fresh isolated event. Turning 30 deg away from the left wall aims straight into the right wall, which turns 30 deg back into the left wall indefinitely.\n2) State-flag fix: Add a virtual state flag (e.g., 'last_turn' or a short bounce counter/timer) as an extra input to the reactive table. If the platform hits right right after turning right from left, it triggers a larger escape maneuver (e.g., back up and spin 135 deg).\n3) Trade-off: Every binary state flag doubles the number of rows/states in the S-R lookup table, adding combinatorial complexity and making pure reactive tables harder to design and verify."
     }
   ]
 }

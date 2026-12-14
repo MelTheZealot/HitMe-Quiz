@@ -316,6 +316,36 @@
         "Proposes velocity/Kalman prediction + appearance/color histograms to re-identify after occlusion, and shadow removal (chromaticity/HSV)."
       ],
       "model_solution": "1) Vanishing person: Adaptive background subtraction blends static pixels into the background model. Fix this by pausing background updates inside regions currently classified as foreground, or running an object detector (HOG/CNN/Haar) that does not require motion.\n2) ID swaps: When two people overlap, they merge into one blob and centroid proximity alone fails on split. Track each person's velocity vector (Kalman filter) and color histogram so IDs persist through brief occlusion.\n3) Hallway artifact: Cast shadows on the floor change brightness without changing chromaticity, creating elongated false blobs; filter shadows in HSV/normalized RGB."
+    },
+    {
+      "id": "vis_21",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["background subtraction", "motion vision"],
+      "prompt": "Why does standard background subtraction work well on a fixed hallway security camera but fail completely on a moving mobile platform?",
+      "model_answer": "Background subtraction assumes stationary pixels belong to a static background and only moving objects change pixel values. On a moving platform, camera translation and rotation shift the entire scene every frame, making every wall and floor pixel register as foreground; motion vision (optical flow or ego-motion compensation) is required instead.",
+      "key_concepts": ["static camera|stationary", "entire scene shifts|every pixel", "moving platform", "motion vision|optical flow"],
+      "bullet_points": [
+        "Ego-motion turns background pixels into apparent motion across the whole frame."
+      ]
+    },
+    {
+      "id": "vis_22",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["shortcuts", "thermal", "efficiency"],
+      "prompt": "Which practical shortcut avoids running expensive full-frame machine vision continuously on an embedded battery-powered platform?",
+      "options": [
+        "Use a cheap low-power sensor (like PIR, IR proximity, or an 8x8 thermal array) to cue the camera only when a target enters range, or process a 1D line-scan / downsampled blob mask",
+        "Run 4K neural object detection at 120 FPS while idle",
+        "Remove the lens so all pixels are identical",
+        "Replace the camera with a mechanical limit switch for color detection"
+      ],
+      "correct_index": 0,
+      "explanation": "Cueing high-power vision with lightweight IR/thermal triggers or restricting processing to a 1D scanline/ROI slashes CPU load and battery draw.",
+      "distractor_notes": [
+        "Continuous 4K inference drains batteries rapidly and starves real-time control loops."
+      ]
     }
   ]
 }

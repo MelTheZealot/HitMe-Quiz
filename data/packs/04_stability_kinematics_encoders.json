@@ -322,6 +322,57 @@
         "Explains zero-offset calibration error: all poses shift by 15 deg and one end may hit the servo's hard mechanical stop."
       ],
       "model_solution": "1) Reachability: d = sqrt(0^2 + 35^2) = 35 cm, which exceeds L1 + L2 = 30 cm. Reject the command (or clamp to radius 30 cm with a warning) rather than feeding >1 into acos() and crashing.\n2) IK -> PWM pipeline: For (0, 21.21), d ~ 21.21 cm. Use Law of Cosines to solve elbow angle theta2, then atan2(y, x) minus the triangle offset to solve shoulder theta1 (choosing elbow-up or elbow-down). Map each angle in [0, 180] deg via pulse_us = 1000 + (angle / 180) * 1000.\n3) Mechanical offset: A 15 deg horn misalignment shifts every pose and can drive the servo against its internal 180 deg hard stop, causing stall current spikes."
+    },
+    {
+      "id": "ske_21",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["encoders", "gray code", "binary"],
+      "prompt": "On a 4-bit standard binary absolute encoder (22.5 deg per sector), what happens when transitioning from sector 7 (0111) to sector 8 (1000) if optical sensors are slightly misaligned?",
+      "options": [
+        "All 4 bits flip simultaneously, so asynchronous switching can briefly read bogus sectors like 0000 (0 deg) or 1111 (337.5 deg) and trigger violent control jerks",
+        "The encoder automatically switches to incremental mode",
+        "Only 1 bit changes between 0111 and 1000",
+        "The motor reverses its battery polarity"
+      ],
+      "correct_index": 0,
+      "explanation": "Because 0111 -> 1000 flips 4 bits at once, any skew between the 4 optical tracks produces transient wild codes (0 or 15). Gray code ensures only 1 bit changes per step.",
+      "distractor_notes": [
+        "0111 to 1000 is a 4-bit Hamming distance transition in standard binary."
+      ]
+    },
+    {
+      "id": "ske_22",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["cdof", "holonomic", "path planning"],
+      "prompt": "Compare Controllable DOF (CDOF) vs. Total Workspace DOF for an omniwheel platform vs. a standard car on a 2D floor, and explain how CDOF < DOF impacts path planning.",
+      "model_answer": "On a 2D floor (3 workspace DOF: X, Y, yaw), an omniwheel platform has CDOF = 3 (holonomic: CDOF = DOF), so it can translate sideways directly. A standard car has CDOF = 2 (forward/reverse speed and steering angle, so CDOF < DOF = non-holonomic). Because the car cannot move pure sideways, path planners must generate smooth turning arcs and multi-point maneuvers (like parallel parking) instead of arbitrary straight-line segments.",
+      "key_concepts": ["cdof|controllable dof", "omniwheel|3 vs 3|holonomic", "car|2 vs 3|non-holonomic", "sideways|turning arc|maneuver"],
+      "bullet_points": [
+        "Holonomic (CDOF = DOF): omniwheels, mecanum drives.",
+        "Non-holonomic (CDOF < DOF): Ackermann cars, differential drives."
+      ]
+    },
+    {
+      "id": "ske_23",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["encoders", "gray code", "troubleshooting"],
+      "prompt": "The Glitching 4-Bit Arm Joint",
+      "scenario_context": "A closed-loop manipulator arm joint uses a 4-bit absolute optical encoder disk. Across most of its rotation it moves smoothly, but every time it crosses between sector 7 (0111) and sector 8 (1000), the joint jerks violently for a split second before settling.",
+      "parts": [
+        "Diagnose the exact hardware/encoding cause of the glitch at the 7 <-> 8 boundary.",
+        "Give two concrete transient values that could be read during the transition and explain why the PID loop jerks.",
+        "Specify the encoding fix and verify how it behaves at the same boundary."
+      ],
+      "rubric_items": [
+        "Identifies multi-bit transition skew on a standard binary encoder disk (all 4 bits changing from 0111 to 1000).",
+        "Gives valid transient bogus readings such as 0000 (0 deg) or 1111 (337.5 deg) when some bits switch earlier than others.",
+        "Explains that a sudden 150-180 deg fake position jump creates a huge PID error spike and violent motor torque.",
+        "Specifies replacing the binary disk with a Gray code disk, where adjacent sectors differ by exactly 1 bit."
+      ],
+      "model_solution": "1) Diagnosis: The encoder uses standard binary encoding. Moving from sector 7 (0111) to sector 8 (1000) flips all 4 bits simultaneously; slight mechanical/optical alignment skew causes the 4 sensors to switch at slightly different instants.\n2) Transient error: If the MSB lags while the lower 3 bits clear, the controller briefly reads 0000 (0 deg); if the MSB leads, it reads 1111 (337.5 deg). The PID loop sees a massive ~180 deg error spike and commands full torque.\n3) Fix: Replace the standard binary code wheel with a Gray code disk. In 4-bit Gray code, sector 7 (0100) to sector 8 (1100) flips only 1 bit, so no intermediate bogus angle can ever appear."
     }
   ]
 }

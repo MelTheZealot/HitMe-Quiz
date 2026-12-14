@@ -315,6 +315,25 @@
         "Explains anti-windup (clamping integral term or freezing integration while saturated/blocked)."
       ],
       "model_solution": "1) Why open-loop fails: Motor speed depends on supply voltage (which drops as batteries discharge) and external load/friction (carpet vs. smooth concrete). Without feedback, fixed PWM * time cannot compensate.\n2) Closed-loop trajectory: Add quadrature encoders to compute traveled distance and velocity. Generate a smooth trapezoidal velocity profile (accelerate -> cruise -> decelerate to 0 at 2.0 m) and use a PID loop to track the profile.\n3) Anti-windup: Clamp the integral accumulator to a safe maximum (and/or pause integration when PWM is saturated at 100% or a stall/obstacle is detected) so the cart does not lunge dangerously once unblocked."
+    },
+    {
+      "id": "ctl_21",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["pid", "p-only", "pd", "wall-following"],
+      "prompt": "The Divergent Wall-Follower",
+      "scenario_context": "A mobile platform uses a Proportional-only steering controller (o = Kp * e) to stay 30 cm from a hallway wall. When started slightly off-target, it swings past 30 cm, then swings wider on the return, oscillating more and more violently until it crashes into the wall.",
+      "parts": [
+        "Diagnose why a pure Proportional controller (o = Kp * e) produces growing, divergent oscillations here.",
+        "State the two tuning/architectural changes needed to stabilize the wall-follower.",
+        "Explain physically what the added term does as the platform approaches the 30 cm target line."
+      ],
+      "rubric_items": [
+        "Diagnoses that Kp is too high and pure P-only control ignores momentum/heading rate, carrying the platform past the setpoint.",
+        "Specifies lowering Kp and adding a Derivative (D) term (PD controller: o = Kp*e + Kd*de/dt).",
+        "Explains that the D term acts as damping/braking as error shrinks rapidly, countering angular momentum before crossing 30 cm."
+      ],
+      "model_solution": "1) Diagnosis: Kp is set too high, and a P-only law reacts solely to instantaneous distance error while ignoring the platform's approach velocity/momentum. Each pass over-steers harder across the 30 cm line, creating divergent oscillations.\n2) Fix: Reduce Kp and add a Derivative term to form a PD controller.\n3) Damping action: As the platform angles toward the 30 cm target, distance error shrinks rapidly (negative de/dt), so Kd * de/dt applies counter-steering before the target is crossed, damping out overshoot."
     }
   ]
 }

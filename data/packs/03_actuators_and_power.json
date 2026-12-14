@@ -323,6 +323,75 @@
         "Mentions separating or filtering logic power rail and ensuring common ground."
       ],
       "model_solution": "1) MOSFET failure: Switching inductive DC motors without flyback diodes sends high-voltage inductive spikes into the MOSFET drain, puncturing the junction. Add fast Schottky/rectifier flyback diodes across each motor (or use an H-bridge driver with built-in clamp diodes).\n2) 7805 overheating: Stepping 12 V -> 5 V linearly burns 7 V * I as heat. Replace the 7805 with an efficient buck converter.\n3) Reboots on startup: Motor startup pulls near-stall current, dragging down the rail and injecting brush EMI. Add bulk electrolytic capacitors on the motor rail, 0.1 uF ceramic decoupling caps at the MCU, and isolate logic power through the buck converter with its own input/output caps."
+    },
+    {
+      "id": "act_21",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["pwm", "torque", "dc motor"],
+      "prompt": "Why is PWM preferred over simply lowering a DC motor's supply voltage to reduce its speed?",
+      "model_answer": "Lowering the steady DC supply voltage reduces current and magnetic torque proportionally, causing the motor to stall easily under load at low speeds. PWM switches full rated supply voltage ON and OFF rapidly: during each ON slice the motor receives full voltage and torque, while the duty cycle controls average speed without losing low-speed drive authority.",
+      "key_concepts": ["lowering voltage|reduced voltage", "torque|stall", "pwm", "full voltage", "duty cycle|average speed"],
+      "bullet_points": [
+        "Full-voltage pulses help overcome static friction (stiction) at low speeds.",
+        "Motor inductance smooths the rapid current pulses into steady motion."
+      ]
+    },
+    {
+      "id": "act_22",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["wiring", "gantry", "reliability"],
+      "prompt": "On a moving 2D gantry in a humid greenhouse, what causes electrical wiring failures over time and what mechanical practices prevent them?",
+      "options": [
+        "Repeated flexing fatigues copper strands and pulls solder joints apart; prevented by strain relief, coiled cables or cable drag chains, mounting clamps, and waterproof enclosures",
+        "Copper wires evaporate in humidity unless painted black",
+        "Using solid-core house wire without clamps improves flex life",
+        "Increasing PWM frequency repairs broken solder joints"
+      ],
+      "correct_index": 0,
+      "explanation": "Continuous bending at solder joints concentrates stress until conductors snap. Stranded silicone wire routed through drag chains/coiled loops with strain-relief clamps and sealed IP-rated enclosures prevents mechanical and moisture failures.",
+      "distractor_notes": [
+        "Solid-core wire fatigues and snaps far faster under repeated flexing than fine-stranded wire."
+      ]
+    },
+    {
+      "id": "act_23",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["mcu", "sbc", "architecture"],
+      "prompt": "Why is a microcontroller (MCU, e.g., Arduino or ESP32) usually preferred over a Single-Board Computer (SBC, e.g., Raspberry Pi) for deterministic stepper pulsing and limit-switch control?",
+      "options": [
+        "MCUs execute tight bare-metal loops with deterministic microsecond timing, built-in ADCs, low power, and no OS crashes or SD-card corruption, whereas an SBC is overkill unless heavy vision or a web server is needed",
+        "MCUs have 64 GB of RAM for running desktop browsers",
+        "SBCs cannot toggle GPIO pins at all",
+        "MCUs automatically run full 4K machine vision pipelines natively"
+      ],
+      "correct_index": 0,
+      "explanation": "Linux OS scheduling on an SBC introduces timing jitter on stepper pulses and risks SD-card corruption on power loss. An MCU handles real-time I/O reliably and cheaply.",
+      "distractor_notes": [
+        "SBCs can toggle GPIO, just with OS-induced non-deterministic latency unless paired with an MCU."
+      ]
+    },
+    {
+      "id": "act_24",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["gantry", "stepper", "homing", "troubleshooting"],
+      "prompt": "The Power-Loss Linear Gantry",
+      "scenario_context": "A belt-and-pulley linear scanner driven by a stepper motor tracks its carriage position by counting commanded steps from startup. Midway through a scan, building power flickers and the controller reboots; when it resumes, the carriage slams violently into the far rail end-stop.",
+      "parts": [
+        "Diagnose why counting stepper steps failed after the power loss.",
+        "Specify the hardware sensor and startup software routine needed to fix this permanently.",
+        "Explain how to protect the mechanics if a belt slips or the carriage jams mid-run."
+      ],
+      "rubric_items": [
+        "Identifies that open-loop step counting is relative and volatile; position state is lost on power failure.",
+        "Adds a physical home limit switch (preferably normally-closed for wire-break safety) at one end of the rail.",
+        "Describes a startup homing routine (move toward switch until triggered, back off, re-approach slowly, zero step counter) before any scan.",
+        "Mentions far-end limit switch / soft travel limits or stall detection (e.g., Trinamic StallGuard) to prevent rail crashes."
+      ],
+      "model_solution": "1) Diagnosis: Stepper step counting only tracks relative displacement from wherever the carriage happened to be at power-on. After a mid-scan reboot, the controller assumes the mid-rail carriage is at x = 0 and drives past the physical end of the rail.\n2) Fix: Mount a normally-closed mechanical/optical limit switch at the home end and run a mandatory homing routine on every boot (drive slowly toward home until triggered, back off, re-approach at crawl speed, and zero the step counter).\n3) Extra protection: Add a far-end limit switch (or stall-detecting stepper driver) plus software soft-limits so a belt slip or missed step cannot slam the frame."
     }
   ]
 }

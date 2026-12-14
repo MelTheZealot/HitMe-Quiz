@@ -313,6 +313,36 @@
         "Explains why a uniform fine grid would waste memory in (A)."
       ],
       "model_solution": "(A) Quadtree: Compresses the 90% empty warehouse floor into large coarse nodes while subdividing finely only around pallet edges, avoiding regular-grid memory bloat.\n(B) Generalized Voronoi Graph: Keeps the platform equidistant from surrounding clutter, maximizing safety margin when rangefinders are noisy.\n(C) Meadow Map + String-Tightening: Decomposes free space around polygonal pillars into convex regions and pulls the path taut for fast, near-shortest trajectories."
+    },
+    {
+      "id": "nav_21",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["c-space", "obstacle inflation"],
+      "prompt": "Explain how Configuration Space (C-Space) obstacle inflation works and why it simplifies collision-free path planning.",
+      "model_answer": "C-Space obstacle inflation expands every wall and obstacle boundary outward by the mobile platform's bounding radius r (plus a small safety margin). Once inflated, the planner can treat the physical platform as a single dimensionless point: any path through free C-Space is guaranteed not to clip walls or corners.",
+      "key_concepts": ["inflate|expand", "radius r", "single point|dimensionless", "clip|collision-free"],
+      "bullet_points": [
+        "Avoids checking the full chassis footprint at every candidate waypoint during graph search."
+      ]
+    },
+    {
+      "id": "nav_22",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["spatial memory", "less is more", "topological"],
+      "prompt": "Why does the 'less-is-more' principle favor topological landmark graphs over dense metric coordinate maps for a simple reactive/navigating agent?",
+      "options": [
+        "Topological landmark graphs use minimal memory and tolerate odometry drift naturally, whereas dense metric maps add high storage/compute overhead and break easily under drift",
+        "Topological graphs automatically give millimeter CAD blueprints of every screw",
+        "Dense metric maps require zero sensors to build",
+        "Simple agents cannot follow landmarks"
+      ],
+      "correct_index": 0,
+      "explanation": "Storing only salient landmarks and connectivity edges keeps memory tiny and relies on local sensory recognition rather than brittle global (x, y) coordinates.",
+      "distractor_notes": [
+        "Dense metric maps demand much higher memory, sensor accuracy, and loop-closure compute."
+      ]
     }
   ]
 }
