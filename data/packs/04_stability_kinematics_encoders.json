@@ -1,0 +1,327 @@
+{
+  "pack_id": "04_stability_kinematics_encoders",
+  "title": "04. Stability, Kinematics & Encoders",
+  "description": "Static/dynamic stability, polygon of support, 6 DOF, holonomic vs non-holonomic, forward/inverse kinematics, encoders, Gray code, and homing.",
+  "order": 4,
+  "questions": [
+    {
+      "id": "ske_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["stability", "polygon of support"],
+      "prompt": "Define Static Stability vs. Dynamic Stability, and state the geometric condition for static stability.",
+      "model_answer": "Static stability means an agent remains upright without active balancing or motion because its center of gravity (projected vertically along gravity) falls inside the polygon of support formed by its ground contact points. Dynamic stability requires active control or continuous motion (such as a two-wheeled balancing unit or running biped) to stay upright even when momentarily unbalanced.",
+      "key_concepts": ["static stability", "center of gravity", "polygon of support", "dynamic stability", "active control|motion"],
+      "bullet_points": [
+        "At least 3 non-collinear ground contact points are needed for a 2D polygon of support.",
+        "Dynamic stability trades simplicity for agility, speed, and narrow footprints."
+      ]
+    },
+    {
+      "id": "ske_02",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["stability", "hexapod"],
+      "prompt": "Why is a hexapod (6-legged walker) using an alternating tripod gait statically stable at every instant?",
+      "options": [
+        "Three legs (front/rear on one side, middle on the other) always remain planted in a triangle containing the center of gravity while the other three swing",
+        "It uses high-speed spinning flywheels in its abdomen",
+        "It keeps all six legs off the ground simultaneously",
+        "It locks its ankle joints with adhesive suction cups"
+      ],
+      "correct_index": 0,
+      "explanation": "An alternating tripod gait maintains 3 widely spaced support points at all times, forming a stable support triangle; slower wave gaits keep 4 or 5 legs planted for even greater stability on rough terrain.",
+      "distractor_notes": [
+        "Hexapods rely on wide leg geometry rather than reaction wheels or suction."
+      ]
+    },
+    {
+      "id": "ske_03",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["dof", "kinematics"],
+      "prompt": "How many Degrees of Freedom (DOF) does an unconstrained rigid body have in 3D space, and what are they?",
+      "model_answer": "An unconstrained rigid body in 3D space has 6 DOF: 3 translational axes (X, Y, Z / surge, sway, heave) and 3 rotational axes (roll, pitch, yaw).",
+      "key_concepts": ["6 dof|six", "3 translational|x y z", "3 rotational|roll pitch yaw"],
+      "bullet_points": [
+        "Translational: forward/back, left/right, up/down.",
+        "Rotational: roll (around X), pitch (around Y), yaw (around Z)."
+      ]
+    },
+    {
+      "id": "ske_04",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["holonomic", "kinematics"],
+      "prompt": "Which classification accurately describes a standard 4-wheel car, a differential-drive platform, and a 4-omniwheel platform on a 2D floor (3 DOF: X, Y, yaw)?",
+      "options": [
+        "Car and differential drive are non-holonomic (cannot slide sideways directly); omniwheel drive is holonomic (controllable DOF equals total workspace DOF)",
+        "A standard car is holonomic because it has 4 wheels",
+        "A differential-drive platform is redundant because it has 2 motors",
+        "An omniwheel platform is non-holonomic because it has rollers"
+      ],
+      "correct_index": 0,
+      "explanation": "A ground vehicle moves in 3D configuration space (X, Y, heading). Cars and differential drives have velocity constraints (cannot translate pure sideways without maneuvering), making them non-holonomic; omniwheels/mecanum wheels can move in any direction instantaneously (holonomic).",
+      "distractor_notes": [
+        "Controllable DOF < workspace DOF = non-holonomic.",
+        "Redundant means controllable DOF > task DOF (e.g., a 7-DOF arm for 6-DOF pose)."
+      ]
+    },
+    {
+      "id": "ske_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["holonomic", "redundant"],
+      "prompt": "Define Holonomic, Non-Holonomic, and Redundant systems in terms of controllable DOF vs. total/task DOF.",
+      "model_answer": "In a holonomic system, controllable DOF equals total workspace DOF (it can move directly in any workspace direction without intermediate maneuvers). In a non-holonomic system, controllable DOF is less than total DOF due to kinematic constraints (like parallel parking a car). In a redundant system, controllable DOF exceeds the required task DOF, offering obstacle-avoidance flexibility and multiple solutions.",
+      "key_concepts": ["controllable dof", "holonomic|equals", "non-holonomic|less", "redundant|greater|exceeds"],
+      "bullet_points": [
+        "Example of redundant: a 7-DOF manipulator reaching a 6-DOF pose (infinite elbow positions)."
+      ]
+    },
+    {
+      "id": "ske_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["traction", "wheels"],
+      "prompt": "What is the main trade-off between narrow high-pressure tires, wide tires, and continuous tracks (treads) on loose terrain?",
+      "options": [
+        "Tracks maximize ground contact area and traction on loose/uneven surfaces at the cost of higher friction, weight, and turning scrub; narrow wheels minimize drag on hard floors",
+        "Narrow tires always have higher traction in sand and mud than tracks",
+        "Tracks never slip and consume less power than wheels on smooth tile",
+        "Wide wheels eliminate all non-holonomic steering constraints"
+      ],
+      "correct_index": 0,
+      "explanation": "Larger ground contact area lowers ground pressure and bridges gaps, improving traction on sand/rubble, while skid-steered tracks suffer high scrubbing friction during turns.",
+      "distractor_notes": [
+        "Narrow tires sink into soft sand/mud.",
+        "Tracks have higher drivetrain friction and turning scrub on hard surfaces."
+      ]
+    },
+    {
+      "id": "ske_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["manipulation", "torque"],
+      "prompt": "Why does extending a manipulator arm horizontally require far more shoulder torque than holding the same payload close to the base?",
+      "model_answer": "Gravitational torque equals force times perpendicular lever arm distance (tau = r * F * sin(theta)). Extending the arm horizontally maximizes the moment arm r for both the payload and the arm's own link mass, multiplying required shoulder torque.",
+      "key_concepts": ["lever arm|moment arm", "torque = force x distance|r * f", "shoulder", "horizontal|extended"],
+      "bullet_points": [
+        "Keep heavy actuators (shoulder/elbow motors) near the base and use linkages/belts to drive distal joints.",
+        "Torque sensing (current draw or strain gauges) detects collisions or payload limits."
+      ]
+    },
+    {
+      "id": "ske_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["kinematics", "ik", "fk"],
+      "prompt": "How do Forward Kinematics (FK) and Inverse Kinematics (IK) differ for a multi-joint manipulator arm?",
+      "options": [
+        "FK computes unique end-effector pose from given joint angles; IK computes joint angles from a desired end-effector pose and may have multiple, infinite, or zero solutions",
+        "IK always has exactly one unique closed-form solution for any arm",
+        "FK requires iterative optimization because joint angles do not determine pose",
+        "FK and IK are identical operations"
+      ],
+      "correct_index": 0,
+      "explanation": "FK is straightforward matrix/trig multiplication yielding one unique pose. IK is much harder: a target outside reach has zero solutions, a 2-link arm inside reach typically has 2 ('elbow-up' vs 'elbow-down'), and redundant arms have infinite solutions.",
+      "distractor_notes": [
+        "IK frequently has multiple or no solutions (singularities/workspace limits).",
+        "FK is direct and deterministic."
+      ]
+    },
+    {
+      "id": "ske_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["encoders", "quadrature"],
+      "prompt": "Explain how a Quadrature Incremental Encoder differs from a single-channel incremental encoder and how it detects direction.",
+      "model_answer": "A single-channel encoder only outputs one pulse train, so it can measure speed/tick count but cannot tell clockwise from counter-clockwise rotation. A quadrature encoder uses two optical/magnetic sensors (Channels A and B) offset by 90 degrees (1/4 cycle): which channel leads the other reveals rotation direction, and counting all rising/falling edges quadruples resolution.",
+      "key_concepts": ["two channels|a and b", "90 degrees|offset|phase", "direction", "leads|lags"],
+      "bullet_points": [
+        "Incremental encoders lose absolute position on power loss and require homing.",
+        "4x decoding counts rising and falling edges of both A and B."
+      ]
+    },
+    {
+      "id": "ske_10",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["encoders", "absolute", "gray code"],
+      "prompt": "Why do multi-bit absolute rotary encoders typically use Gray code instead of standard binary?",
+      "options": [
+        "Only 1 bit changes between any two adjacent positions, preventing catastrophic intermediate misreads when sensors transition asynchronously",
+        "Gray code uses half as many optical tracks as standard binary",
+        "Gray code can measure infinite rotations without wrapping",
+        "Standard binary cannot represent numbers larger than 8"
+      ],
+      "correct_index": 0,
+      "explanation": "In standard binary, transitioning from 0111 (7) to 1000 (8) flips 4 bits at once; slight mechanical misalignment could briefly read 1111 (15) or 0000 (0). Gray code guarantees a Hamming distance of 1 between adjacent steps.",
+      "distractor_notes": [
+        "Gray code uses the same number of tracks (N bits = 2^N positions) as binary."
+      ]
+    },
+    {
+      "id": "ske_11",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["encoders", "homing"],
+      "prompt": "Compare incremental encoders vs. absolute encoders on cost/complexity and explain how an incremental system establishes a known zero position at boot.",
+      "model_answer": "Incremental encoders are cheap and simple (1-2 tracks) regardless of resolution, but only track relative change and lose position on reboot. Absolute encoders retain exact angle immediately at power-on using multi-bit patterns, at higher cost/track count. Incremental systems establish zero via a homing routine: moving slowly until triggering a physical limit switch (or sensorless stall detection).",
+      "key_concepts": ["incremental|relative|power loss", "absolute|immediate|cost", "homing", "limit switch"],
+      "bullet_points": [
+        "Homing sequence: drive toward limit switch -> hit switch -> back off slightly -> approach slowly -> zero counter."
+      ]
+    },
+    {
+      "id": "ske_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["kinematics", "workspace"],
+      "prompt": "What is a kinematic singularity in a manipulator arm?",
+      "options": [
+        "A configuration where the arm loses one or more degrees of freedom (e.g., fully stretched or aligned wrist axes) and IK joint velocities blow up",
+        "A software crash caused by dividing encoder ticks by 2",
+        "The point where a battery reaches 0% charge",
+        "A gear tooth breaking inside a strain-wave reducer"
+      ],
+      "correct_index": 0,
+      "explanation": "At a singularity (such as full extension or collinear axes), the Jacobian loses rank, meaning small Cartesian end-effector motions require infinite joint speeds or become impossible in one direction.",
+      "distractor_notes": [
+        "Singularities are geometric/kinematic properties of the linkage, not battery or gear failures."
+      ]
+    },
+    {
+      "id": "ske_13",
+      "type": "hit_me",
+      "difficulty": "hard",
+      "tags": ["kinematics", "2-dof"],
+      "prompt": "In a coplanar 2-DOF arm with link lengths L1 and L2, how do you check if a target (x, y) is reachable, and why are there usually two IK solutions?",
+      "model_answer": "The target distance d = sqrt(x^2 + y^2) must satisfy |L1 - L2| <= d <= L1 + L2. Inside this annulus (except on the inner/outer boundary), the Law of Cosines yields two symmetric triangle configurations: elbow-up and elbow-down.",
+      "key_concepts": ["l1 + l2", "|l1 - l2|", "law of cosines|distance", "elbow-up|elbow-down|two solutions"],
+      "bullet_points": [
+        "Outer workspace boundary: d = L1 + L2 (fully extended).",
+        "Inner workspace boundary: d = |L1 - L2| (fully folded)."
+      ]
+    },
+    {
+      "id": "ske_14",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["stability", "gait"],
+      "prompt": "On steep, rocky terrain where an alternating tripod gait risks tipping, how can a 6-legged walker increase its static stability?",
+      "options": [
+        "Switch to a wave/ripple gait that keeps 4 or 5 legs on the ground at a time",
+        "Lift 5 legs simultaneously to hop faster",
+        "Disable all leg joint encoders",
+        "Raise its torso as high as possible"
+      ],
+      "correct_index": 0,
+      "explanation": "Keeping 4 or 5 legs planted enlarges the polygon of support and gives extra redundancy if one foot slips on loose rock, trading speed for stability.",
+      "distractor_notes": [
+        "Raising the torso raises the center of gravity and hurts stability."
+      ]
+    },
+    {
+      "id": "ske_15",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["torque", "manipulation"],
+      "prompt": "Why are strain gauges or motor current sensors used in manipulator joints, and what problem do they solve beyond pure position control?",
+      "model_answer": "Position encoders alone cannot tell how much force the arm is applying. Current sensing or torque/strain sensors let the controller detect collisions, avoid crushing fragile objects, and measure payload weight.",
+      "key_concepts": ["force|torque", "collision|contact", "fragile|grip", "current|strain"],
+      "bullet_points": [
+        "Current in a DC motor is roughly proportional to torque (tau = Kt * I)."
+      ]
+    },
+    {
+      "id": "ske_16",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["encoders", "odometry"],
+      "prompt": "Even with flawless quadrature encoders, why does wheel odometry still accumulate position error over long distances?",
+      "options": [
+        "Wheel slip, uneven tire compression, carpet/gravel deformation, and slight wheel-diameter errors are invisible to shaft encoders",
+        "Quadrature encoders randomly invert Gray code bits",
+        "Encoders only work when moving backward",
+        "Shaft encoders measure air speed instead of wheel rotation"
+      ],
+      "correct_index": 0,
+      "explanation": "Encoders measure axle rotation, not true ground displacement. Any wheel slip or radius mismatch integrates into growing heading and position drift.",
+      "distractor_notes": [
+        "Quadrature encoders do not use Gray code and work identically forward and backward."
+      ]
+    },
+    {
+      "id": "ske_17",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["kinematics", "6-dof"],
+      "prompt": "When programming a 6-DOF articulated arm between two saved waypoints, why can joint-space interpolation pass through illegal intermediate orientations?",
+      "model_answer": "Interpolating each joint angle independently from start to goal swings the links along curved arcs in 3D space. Even if both endpoints are valid, intermediate poses can collide with the table/workpiece or flip a held cup upside down unless Cartesian/path constraints are enforced.",
+      "key_concepts": ["joint-space|interpolate", "curved|arc", "collision|orientation", "cartesian|intermediate"],
+      "bullet_points": [
+        "Zero-gravity / freedrive teaching records endpoints, not collision-free Cartesian paths.",
+        "Always check intermediate waypoints or plan in Cartesian space with orientation constraints."
+      ]
+    },
+    {
+      "id": "ske_18",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["encoders", "index"],
+      "prompt": "Some incremental encoders include a third 'Z' (index) channel in addition to A and B. What is it for?",
+      "options": [
+        "It outputs one pulse per full revolution as a precise mechanical reference mark",
+        "It supplies 12 V power to the motor",
+        "It doubles the wireless Wi-Fi range",
+        "It converts brushed motors into steppers"
+      ],
+      "correct_index": 0,
+      "explanation": "The Z/index pulse fires once per 360 deg shaft revolution, allowing high-precision homing when combined with a coarse limit switch.",
+      "distractor_notes": [
+        "Z is purely a single-pulse-per-revolution reference signal."
+      ]
+    },
+    {
+      "id": "ske_19",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["encoders", "homing", "kinematics"],
+      "prompt": "Design a Homing & Safe-Travel Routine for a Linear Axis",
+      "scenario_context": "You are building a single-axis linear stage driven by a DC gearmotor with a quadrature incremental encoder (Channels A & B) and a normally-closed (NC) mechanical limit switch at the zero end.",
+      "parts": [
+        "Explain why a normally-closed (NC) limit switch is safer than a normally-open (NO) switch.",
+        "Write out the step-by-step homing sequence at power-on.",
+        "Explain what happens if Channels A and B are wired swapped."
+      ],
+      "rubric_items": [
+        "Explains NC fail-safe: a broken/unplugged wire immediately reads as triggered (open) and halts motion.",
+        "Homing sequence: move toward home -> detect switch -> back off -> re-approach slowly -> zero encoder count.",
+        "Identifies swapped A/B effect: direction sign flips (counts backward when moving forward), breaking closed-loop control.",
+        "Mentions software debouncing on the limit switch and soft limits after homing."
+      ],
+      "model_solution": "1) NC fail-safe: If a wire breaks or unplugs on a normally-closed switch, the circuit opens just like a limit hit, safely halting the stage instead of crashing into the end-stop.\n2) Homing sequence: Drive slowly toward the switch until triggered (debounced), back off until released, re-approach at crawl speed for repeatability, then reset the encoder counter to 0 and enable soft travel limits.\n3) Swapped A/B: Reversing A and B inverts the phase relationship, so the encoder counts negative when moving positive (positive feedback runaway in a closed loop unless inverted in firmware)."
+    },
+    {
+      "id": "ske_20",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["2-dof", "ik", "servo"],
+      "prompt": "Map a Coplanar 2-DOF Arm from Target Coordinates to Servo Pulse Widths",
+      "scenario_context": "A planar 2-DOF arm has link lengths L1 = 15 cm and L2 = 15 cm, driven by two 180-deg hobby servos (1000 us = 0 deg, 2000 us = 180 deg). A user requests target (x = 0 cm, y = 35 cm).",
+      "parts": [
+        "Check whether (0, 35) is reachable and explain what the controller should do.",
+        "For a valid target like (0, 21.21), outline the steps from (x, y) to servo microsecond commands.",
+        "Explain one mechanical issue if the servo horn is mounted 15 deg off-center."
+      ],
+      "rubric_items": [
+        "Computes d = 35 cm > L1 + L2 (30 cm) -> unreachable; controller should reject or clamp to workspace boundary.",
+        "Outlines IK: compute distance d, Law of Cosines for elbow angle theta2, atan2/triangle offset for shoulder theta1.",
+        "Maps joint angles (deg) linearly to pulse widths (1000..2000 us) with angle clamping to 0..180 deg.",
+        "Explains zero-offset calibration error: all poses shift by 15 deg and one end may hit the servo's hard mechanical stop."
+      ],
+      "model_solution": "1) Reachability: d = sqrt(0^2 + 35^2) = 35 cm, which exceeds L1 + L2 = 30 cm. Reject the command (or clamp to radius 30 cm with a warning) rather than feeding >1 into acos() and crashing.\n2) IK -> PWM pipeline: For (0, 21.21), d ~ 21.21 cm. Use Law of Cosines to solve elbow angle theta2, then atan2(y, x) minus the triangle offset to solve shoulder theta1 (choosing elbow-up or elbow-down). Map each angle in [0, 180] deg via pulse_us = 1000 + (angle / 180) * 1000.\n3) Mechanical offset: A 15 deg horn misalignment shifts every pose and can drive the servo against its internal 180 deg hard stop, causing stall current spikes."
+    }
+  ]
+}

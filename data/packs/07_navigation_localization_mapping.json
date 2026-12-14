@@ -1,0 +1,318 @@
+{
+  "pack_id": "07_navigation_localization_mapping",
+  "title": "07. Navigation, Localization & Mapping",
+  "description": "Localization/Coverage/Mapping/SLAM, spatial memory, odometry drift, topological vs metric planning, landmarks, meadow maps, Voronoi graphs, grids, and quadtrees.",
+  "order": 7,
+  "questions": [
+    {
+      "id": "nav_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["slam", "navigation"],
+      "prompt": "Distinguish among Localization, Coverage, Mapping, and SLAM in terms of what is known vs. unknown.",
+      "model_answer": "Localization: map is known, agent position is unknown. Coverage: map and agent pose are known (or tracked), target location is unknown (search/vacuuming). Mapping: agent pose is known, environment map is unknown. SLAM (Simultaneous Localization and Mapping): both the map and the agent's pose are unknown and must be built together.",
+      "key_concepts": ["localization|position unknown", "coverage|target unknown", "mapping|map unknown", "slam|both unknown"],
+      "bullet_points": [
+        "SLAM is hardest because map errors corrupt localization and pose errors corrupt the map."
+      ]
+    },
+    {
+      "id": "nav_02",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["path planning", "evaluation"],
+      "prompt": "Which four criteria are used to evaluate a path planner?",
+      "options": [
+        "Computational complexity, terrain/environment suitability, physical/non-holonomic agent limits, and compatibility with the reactive layer",
+        "Paint color, battery brand, USB port count, and speaker volume",
+        "Only Euclidean distance in straight lines",
+        "Whether it uses Python or C++"
+      ],
+      "correct_index": 0,
+      "explanation": "A good path planner must run within compute budgets, represent terrain costs accurately, respect turning radius/kinematics, and hand off clean waypoints/trajectories to the reactive layer.",
+      "distractor_notes": [
+        "Straight-line Euclidean distance ignores obstacles, terrain, and turning constraints."
+      ]
+    },
+    {
+      "id": "nav_03",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["spatial memory"],
+      "prompt": "List the four functions of Spatial Memory and explain the 'less-is-more' principle.",
+      "model_answer": "The four functions of spatial memory are: (1) Attention (what to look for), (2) Reasoning (inference about space), (3) Path planning (route selection), and (4) Information collection (remembering/updating observations). 'Less-is-more' means storing only task-relevant landmarks and relationships rather than dense raw sensor dumps, saving memory and reducing brittleness.",
+      "key_concepts": ["attention", "reasoning", "path planning", "information collection", "less-is-more|compact|relevant"],
+      "bullet_points": [
+        "Spatial memory can be route-based (step-by-step turns) or qualitative/survey-based (overall layout)."
+      ]
+    },
+    {
+      "id": "nav_04",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["localization", "gps", "odometry"],
+      "prompt": "Why can an indoor mobile platform not rely solely on GPS plus wheel-encoder dead reckoning?",
+      "options": [
+        "GPS signals are blocked or multipath-corrupted indoors, and wheel odometry accumulates unbounded drift from slip and calibration errors",
+        "GPS satellites turn off at night",
+        "Wheel encoders only work outdoors in direct sunlight",
+        "Dead reckoning consumes 1000 W of power"
+      ],
+      "correct_index": 0,
+      "explanation": "Concrete/steel roofs block weak satellite signals, leaving dead reckoning alone, which integrates tiny wheel-slip and radius errors into large position/heading drift over time.",
+      "distractor_notes": [
+        "GPS operates 24/7, and encoders work indoors."
+      ]
+    },
+    {
+      "id": "nav_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["topological", "relational", "associative"],
+      "prompt": "Compare Relational vs. Associative topological maps.",
+      "model_answer": "Relational topological maps represent space as a graph of nodes (places/gateways) and edges (paths) annotated with traversability, distance, or terrain metadata. Associative topological maps link sensory signatures (like a specific camera view or Wi-Fi/compass fingerprint) directly to places/actions, relying on perceptual stability and distinguishability.",
+      "key_concepts": ["relational", "graph|nodes|edges|metadata", "associative", "sensory signature", "stability|distinguishability"],
+      "bullet_points": [
+        "Perceptual stability: a place looks/senses roughly the same across lighting/time.",
+        "Perceptual distinguishability: different places do not look identical (perceptual aliasing)."
+      ]
+    },
+    {
+      "id": "nav_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["landmarks", "gateways"],
+      "prompt": "What makes a landmark effective for topological navigation, and what is a 'gateway'?",
+      "options": [
+        "Good landmarks are unique, long-lived, and recognizable from multiple approach angles (e.g., permanent pillars or Wi-Fi APs); gateways are transition points where spatial connectivity changes (like doorways or intersections)",
+        "Good landmarks are parked cars or cardboard boxes because they move frequently",
+        "A gateway is an Ethernet router only",
+        "Landmarks must always be bright neon QR codes"
+      ],
+      "correct_index": 0,
+      "explanation": "Effective landmarks (natural or artificial, visual or non-visual like Wi-Fi/RF beacons) must be persistent and distinguishable; gateways mark transitions between distinct regions/rooms.",
+      "distractor_notes": [
+        "Movable objects (cars, boxes) fail longevity; non-visual landmarks like Wi-Fi/magnetic signatures are valid."
+      ]
+    },
+    {
+      "id": "nav_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["visual homing"],
+      "prompt": "How does Visual Homing navigate back to a goal location without a metric floorplan?",
+      "model_answer": "Visual homing stores a panoramic or directional image signature (or feature distribution) at the goal and compares the live camera view against it, computing a movement vector that reduces the visual difference until the current view matches the stored goal signature.",
+      "key_concepts": ["image signature|snapshot", "compare|difference", "current view", "converge|reduce difference"],
+      "bullet_points": [
+        "Inspired by desert ants and bees matching horizon/landmark snapshots."
+      ]
+    },
+    {
+      "id": "nav_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["metric", "configuration space"],
+      "prompt": "When building a metric path planner, why do we expand obstacles by the agent's radius to form the Configuration Space (C-Space)?",
+      "options": [
+        "So the physical agent can be treated as a single dimensionless point, guaranteeing any collision-free point path is safe for the real chassis",
+        "To make the map file larger on disk",
+        "To force the agent to scrape against every wall",
+        "To convert 2D maps into audio files"
+      ],
+      "correct_index": 0,
+      "explanation": "Inflating obstacles by the agent's bounding radius (Minkowski sum) lets planners treat the agent as a point without clipping corners.",
+      "distractor_notes": [
+        "C-space prevents wall scraping rather than causing it."
+      ]
+    },
+    {
+      "id": "nav_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["metric", "vector", "raster"],
+      "prompt": "Compare Vector vs. Raster metric map representations.",
+      "model_answer": "Vector maps store continuous geometric primitives (lines, polygons, vertices), offering compact storage and exact boundaries at any scale, though sensor updates are harder. Raster maps (occupancy grids) divide space into discrete cells/pixels, making sensor fusion and updates easy at the cost of memory scaling with resolution/area.",
+      "key_concepts": ["vector|polygons|lines|compact", "raster|grid|cells", "memory|resolution", "sensor update"],
+      "bullet_points": [
+        "Meadow maps and Voronoi graphs are vector-like; regular occupancy grids and quadtrees are raster-based."
+      ]
+    },
+    {
+      "id": "nav_10",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["meadow map", "convex"],
+      "prompt": "What is a key geometric property of a Meadow Map (convex polygon decomposition), and what does 'string-tightening' do?",
+      "options": [
+        "Any two points inside a convex polygon can be connected by a guaranteed obstacle-free straight line; string-tightening shortens piecewise paths across shared edges to remove unnecessary detours",
+        "Meadow maps only work outdoors on grass",
+        "String-tightening adds extra zigzag turns to slow the agent down",
+        "Convex polygons always contain holes in the center"
+      ],
+      "correct_index": 0,
+      "explanation": "Decomposing free space into convex polygons guarantees straight-line travel within each region; string-tightening pulls the waypoint path taut across polygon portals.",
+      "distractor_notes": [
+        "'Meadow' is just the classic name for convex free-space decomposition."
+      ]
+    },
+    {
+      "id": "nav_11",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["voronoi", "gvg"],
+      "prompt": "How does a Generalized Voronoi Graph (GVG) choose its paths, and what is its main safety advantage and disadvantage?",
+      "model_answer": "A Generalized Voronoi Graph traces the locus of points equidistant from the two (or more) nearest obstacles. Its advantage is maximizing clearance from walls/hazards (safest for noisy sensors). Its disadvantage is generating longer, less direct paths and sensitivity to small doorway/sensor artifacts creating spurious branches.",
+      "key_concepts": ["equidistant", "nearest obstacles", "maximum clearance|safety", "longer path|detour"],
+      "bullet_points": [
+        "Great for narrow corridors where staying centered is safer than hugging corners."
+      ]
+    },
+    {
+      "id": "nav_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["grids", "raster"],
+      "prompt": "Which three artifacts commonly affect Regular Occupancy Grids in path planning?",
+      "options": [
+        "Memory explosion at fine resolution, jagged/staircase diagonal paths, and orientation/aliasing errors when walls are rotated relative to the grid",
+        "Infinite clearance from all walls",
+        "Zero memory usage regardless of map size",
+        "Inability to represent obstacles"
+      ],
+      "correct_index": 0,
+      "explanation": "Uniform grids waste memory on large empty rooms, produce staircase (Manhattan/8-connected) paths, and suffer jagged quantization on diagonal walls.",
+      "distractor_notes": [
+        "Regular grids actually consume O(area / resolution^2) memory."
+      ]
+    },
+    {
+      "id": "nav_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["quadtree", "raster"],
+      "prompt": "How does a Quadtree improve upon a regular occupancy grid?",
+      "model_answer": "A quadtree recursively subdivides space into 4 quadrants ONLY where a cell is mixed (contains both free space and obstacles). Large uniform empty or solid regions stay as single coarse blocks, drastically reducing memory and search nodes while preserving fine detail near obstacle edges.",
+      "key_concepts": ["subdivide|4 quadrants", "mixed|occupied and free", "coarse|uniform", "memory|adaptive"],
+      "bullet_points": [
+        "Octrees extend the same adaptive principle to 3D space."
+      ]
+    },
+    {
+      "id": "nav_14",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["topological", "perceptual aliasing"],
+      "prompt": "In an office building with 20 identical white doors along a hallway, what topological mapping challenge occurs?",
+      "options": [
+        "Poor perceptual distinguishability (perceptual aliasing) - different nodes produce nearly identical sensory signatures",
+        "Excessive GPS multipath from satellites indoors",
+        "Quadtree memory overflow from empty rooms",
+        "Inability of encoders to count forward"
+      ],
+      "correct_index": 0,
+      "explanation": "If multiple distinct places look identical to the agent's sensors, an associative topological map cannot tell which doorway it is at without combining odometry or unique landmarks.",
+      "distractor_notes": [
+        "This is a classic perceptual distinguishability problem."
+      ]
+    },
+    {
+      "id": "nav_15",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["topological", "metric"],
+      "prompt": "Compare Topological vs. Metric maps for navigating a large multi-floor campus building.",
+      "model_answer": "Topological maps excel at high-level room-to-room routing with minimal memory and natural handling of elevators/doors, without needing centimeter accuracy everywhere. Metric maps excel at exact local obstacle clearance, tight docking, and shortest-path geometry. Hybrid systems often use a topological graph of local metric submaps.",
+      "key_concepts": ["topological|compact|room-to-room|graph", "metric|exact|geometry|clearance", "hybrid|submaps"],
+      "bullet_points": [
+        "Topological scales effortlessly to large buildings; metric scales well for local rooms."
+      ]
+    },
+    {
+      "id": "nav_16",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["landmarks", "non-visual"],
+      "prompt": "Which of the following is an example of a valid non-visual landmark for indoor localization?",
+      "options": [
+        "Wi-Fi access point RSSI/MAC fingerprints or magnetic anomalies in building steel",
+        "A person walking through the hall",
+        "A shadow cast by a cloud outside",
+        "Wheel slip on wet tile"
+      ],
+      "correct_index": 0,
+      "explanation": "Wi-Fi APs, BLE beacons, and persistent magnetic anomalies are stable, non-visual landmarks, whereas walking people and moving shadows lack longevity.",
+      "distractor_notes": [
+        "Moving people and shadows fail the landmark longevity requirement."
+      ]
+    },
+    {
+      "id": "nav_17",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["non-holonomic", "path planning"],
+      "prompt": "Why can a path planned on a grid or Voronoi graph be unfollowable by a car-like (Ackermann) vehicle?",
+      "model_answer": "Grid or graph planners often output sharp 90-degree corners or zero-radius turns. A car-like non-holonomic vehicle has a minimum turning radius and cannot turn in place, so the planner must smooth paths (e.g., Dubins/Reeds-Shepp curves) or account for turning constraints.",
+      "key_concepts": ["sharp corners|turn in place", "minimum turning radius", "non-holonomic", "smooth|curves"],
+      "bullet_points": [
+        "A differential-drive platform can spin in place, whereas an Ackermann car cannot."
+      ]
+    },
+    {
+      "id": "nav_18",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["coverage"],
+      "prompt": "Which real-world application is primarily a Coverage problem rather than a point-to-point path planning problem?",
+      "options": [
+        "An autonomous floor sweeper or lawnmower ensuring every reachable square meter is visited",
+        "A delivery drone flying from Depot A to Customer B",
+        "A stationary arm picking a single bolt from a known bin",
+        "A thermostat holding 22 C"
+      ],
+      "correct_index": 0,
+      "explanation": "Coverage requires sweeping an entire area systematically to find/process unknown targets (dirt, mines, grass) rather than just reaching one destination.",
+      "distractor_notes": [
+        "Point-to-point delivery is standard path planning; thermostat is a maintenance goal."
+      ]
+    },
+    {
+      "id": "nav_19",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["slam", "topological", "metric"],
+      "prompt": "Choose a Mapping & Localization Strategy for a Multi-Floor Library Inventory Agent",
+      "scenario_context": "An autonomous cart must patrol 4 floors of a library overnight to scan bookshelves. Floors have long repetitive aisles, glass walls, elevator transitions, and no GPS.",
+      "parts": [
+        "Classify the problem (Localization, Coverage, Mapping, or SLAM) if floorplans exist vs. if bookshelves move.",
+        "Propose a hybrid Topological + Metric representation and explain why pure odometry fails.",
+        "Explain why ultrasonic or optical ToF sensors might struggle near glass walls and how to handle repetitive aisles."
+      ],
+      "rubric_items": [
+        "Identifies Localization + Coverage (with known floorplan) or SLAM (if shelves/layout are unmapped/changing).",
+        "Proposes topological graph across floors/elevators/aisles paired with local metric occupancy/Voronoi submaps.",
+        "Explains odometry drift over long patrols and need for loop-closure/landmarks.",
+        "Notes glass transparency issues for optical ToF/lidar (specular/pass-through) vs ultrasonic reflection, and perceptual aliasing in identical aisles (fixed with RFID/barcode/Wi-Fi landmarks)."
+      ],
+      "model_solution": "1) Problem class: With static blueprints, it is Localization + Coverage (visiting all aisles). Because book displays move and carts shift, SLAM or map-updating Localization is safer.\n2) Representation: Use a topological graph connecting floors, elevators (gateways), and aisle intersections, with local metric occupancy/quadtree submaps for obstacle avoidance. Pure wheel odometry drifts over hundreds of meters, requiring landmark updates.\n3) Sensor/aliasing fixes: Glass walls let optical ToF/cameras pass through (ultrasonic or bump sensors detect glass reliably). Identical bookshelves cause perceptual aliasing, so place artificial barcodes/RFID tags or use Wi-Fi AP fingerprints at aisle ends."
+    },
+    {
+      "id": "nav_20",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["voronoi", "quadtree", "meadow map"],
+      "prompt": "Select the Best Metric Map Representation for Three Environments",
+      "scenario_context": "You have three environments: (A) a huge warehouse with 90% empty floor and scattered pallets, (B) a cluttered workshop with narrow winding aisles and noisy rangefinders, and (C) an open lobby with polygonal pillars where shortest-time travel is critical.",
+      "parts": [
+        "Match each environment (A, B, C) to Quadtree, Generalized Voronoi Graph, or Meadow Map with string-tightening.",
+        "Justify each pairing using memory, clearance, or path-length trade-offs."
+      ],
+      "rubric_items": [
+        "Matches (A) huge mostly-empty warehouse -> Quadtree (compresses empty regions, keeps detail near pallets).",
+        "Matches (B) narrow cluttered workshop with noisy sensors -> Generalized Voronoi Graph (maximizes obstacle clearance).",
+        "Matches (C) polygonal lobby needing fast shortest paths -> Meadow Map + string-tightening (direct straight segments).",
+        "Explains why a uniform fine grid would waste memory in (A)."
+      ],
+      "model_solution": "(A) Quadtree: Compresses the 90% empty warehouse floor into large coarse nodes while subdividing finely only around pallet edges, avoiding regular-grid memory bloat.\n(B) Generalized Voronoi Graph: Keeps the platform equidistant from surrounding clutter, maximizing safety margin when rangefinders are noisy.\n(C) Meadow Map + String-Tightening: Decomposes free space around polygonal pillars into convex regions and pulls the path taut for fast, near-shortest trajectories."
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+{
+  "pack_id": "02_sensors_and_comms",
+  "title": "02. Sensors, Signals & Buses",
+  "description": "Exteroception/proprioception/interoception, active vs passive sensing, ADCs, Ohm's law, I2C vs SPI, PWM, sensor types, rangefinders, and signal processing.",
+  "order": 2,
+  "questions": [
+    {
+      "id": "sen_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["perception", "terminology"],
+      "prompt": "Distinguish between Exteroception, Proprioception, and Interoception.",
+      "model_answer": "Exteroception senses the external environment (vision, rangefinders, touch). Proprioception senses the agent's own body position, orientation, and joint motion (encoders, IMUs, limit switches). Interoception senses internal physiological/system states (battery voltage, motor temperature, current draw).",
+      "key_concepts": ["external environment", "body position|joint|orientation", "internal|battery|temperature"],
+      "bullet_points": [
+        "Exteroception: outside world (ultrasonic, camera, bump switch).",
+        "Proprioception: self-kinematics/pose (encoders, potentiometers, IMU).",
+        "Interoception: internal health (battery monitor, thermal sensor, current sense)."
+      ]
+    },
+    {
+      "id": "sen_02",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["active", "passive"],
+      "prompt": "Which statement correctly contrasts active and passive sensors?",
+      "options": [
+        "Passive sensors measure ambient energy from the environment; active sensors emit energy into the environment and measure the response",
+        "Active sensors require no power supply, whereas passive sensors require high voltage",
+        "Passive sensors always have higher interference between multiple agents",
+        "Active sensors can only measure temperature"
+      ],
+      "correct_index": 0,
+      "explanation": "Passive sensors (cameras, photoresistors, PIR, microphones) rely on environmental energy and use less power without emitting signals. Active sensors (ultrasonic, IR proximity, ToF laser, radar) emit energy, drawing more power and risking cross-talk interference.",
+      "distractor_notes": [
+        "Active sensors generally consume more power because they drive an emitter.",
+        "Active sensors suffer from interference/cross-talk when multiple units emit simultaneously.",
+        "Active sensors include sonar, lidar/ToF, IR, and radar."
+      ]
+    },
+    {
+      "id": "sen_03",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["adc", "analog", "digital"],
+      "prompt": "Why do microcontrollers like a Raspberry Pi need an external ADC (such as an MCP3008) to read analog sensors, and what role does AREF play?",
+      "model_answer": "Digital GPIO pins only distinguish HIGH/LOW logic thresholds. An Analog-to-Digital Converter (ADC) like the SPI-based MCP3008 quantizes continuous analog voltages into discrete digital integers (e.g., 10-bit 0-1023). AREF sets the upper reference voltage that defines full-scale conversion.",
+      "key_concepts": ["gpio|digital", "quantize|convert", "mcp3008", "aref|reference voltage"],
+      "bullet_points": [
+        "10-bit ADC maps 0 V..AREF to 0..1023.",
+        "Matching AREF to the sensor's max output improves effective resolution and prevents clipping."
+      ]
+    },
+    {
+      "id": "sen_04",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["electronics", "voltage divider"],
+      "prompt": "Why is a two-resistor voltage divider commonly paired with resistive sensors like photoresistors (LDRs) or thermistors when reading them on an ADC?",
+      "options": [
+        "An ADC measures voltage, not resistance directly; the divider converts resistance changes into a measurable voltage",
+        "It amplifies current to drive heavy DC motors directly",
+        "It converts SPI signals into I2C signals",
+        "It eliminates the need for a ground connection"
+      ],
+      "correct_index": 0,
+      "explanation": "By Ohm's law (V = I*R), placing the variable resistor in series with a fixed resistor creates a ratio V_out = V_in * R2 / (R1 + R2) that an ADC pin can sample.",
+      "distractor_notes": [
+        "Voltage dividers have high output impedance and cannot drive motors.",
+        "Voltage dividers are analog circuits, not bus protocol converters."
+      ]
+    },
+    {
+      "id": "sen_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["gpio", "floating pin"],
+      "prompt": "What is a floating input pin, and how do pull-up or pull-down resistors prevent erratic readings on a mechanical switch?",
+      "model_answer": "A floating pin is disconnected from both VCC and GND when a switch is open, so ambient electromagnetic noise causes it to randomly oscillate between HIGH and LOW. A pull-up (to VCC) or pull-down (to GND) resistor weakly holds the pin at a known default state until the switch closes and overrides it.",
+      "key_concepts": ["disconnected|open", "noise|erratic|random", "pull-up", "pull-down", "default state|known state"],
+      "bullet_points": [
+        "Never wire a switch directly from VCC to GND (dead short when closed).",
+        "Use ~10 kOhm pull-up/pull-down (or internal MCU pull-ups) so the closed switch safely pulls the pin to the opposite rail."
+      ]
+    },
+    {
+      "id": "sen_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["buses", "i2c", "spi"],
+      "prompt": "Which comparison between I2C and SPI communication buses is accurate?",
+      "options": [
+        "I2C uses 2 data/clock lines (SDA/SCL) with device addresses and pull-up resistors (100/400 kHz); SPI is faster and uses SCK, MOSI, MISO, and per-device SS/CS lines with no addresses",
+        "I2C runs at 100 Hz to 400 Hz and requires a separate Chip Select wire per sensor",
+        "SPI is limited to 2 wires total regardless of how many devices are attached",
+        "I2C cannot share a bus among multiple sensors"
+      ],
+      "correct_index": 0,
+      "explanation": "I2C saves pins (2 wires + pull-ups, 100 kHz standard / 400 kHz fast) using 7-bit addresses, while SPI achieves higher throughput using dedicated Chip Select (SS/CS) lines.",
+      "distractor_notes": [
+        "I2C standard/fast speeds are 100 kHz / 400 kHz (not Hz), and I2C uses addressing rather than CS pins.",
+        "SPI requires 3 shared lines (SCK, MOSI, MISO) plus 1 SS/CS pin per peripheral.",
+        "I2C is specifically a multi-device shared bus."
+      ]
+    },
+    {
+      "id": "sen_07",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["pwm", "led"],
+      "prompt": "Explain PWM and duty cycle, and state why a series resistor is needed when driving an LED from a GPIO pin.",
+      "model_answer": "Pulse Width Modulation (PWM) rapidly switches a digital output between ON and OFF; the duty cycle is the percentage of each period spent HIGH, controlling average power (e.g., LED brightness or motor speed). A series current-limiting resistor is required because an LED has very low forward resistance once conducting and would otherwise draw excessive current and burn out.",
+      "key_concepts": ["duty cycle", "percentage|fraction", "average power", "current-limiting|resistor", "burn out|excess current"],
+      "bullet_points": [
+        "50% duty cycle = half the time HIGH, half LOW.",
+        "LEDs are diodes, not ohmic resistors: always size a series resistor using (V_supply - V_f) / I_led."
+      ]
+    },
+    {
+      "id": "sen_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["switches", "debounce"],
+      "prompt": "When a mechanical limit switch closes, why does a microcontroller often register multiple rapid triggers, and how is this fixed?",
+      "options": [
+        "Physical metal contacts bounce apart and re-contact for milliseconds; fixed with hardware RC filtering or software debouncing delays/state checks",
+        "The switch generates high-frequency AC radio waves; fixed with a flyback diode",
+        "The ADC samples too slowly; fixed by lowering I2C clock speed",
+        "The pull-up resistor heats up and changes resistance"
+      ],
+      "correct_index": 0,
+      "explanation": "Contact bounce produces noisy rapid transitions over a few milliseconds. Software debouncing (waiting a short settle window or requiring consistent samples) or an RC filter cleans the edge.",
+      "distractor_notes": [
+        "Flyback diodes protect against inductive kickback, not switch bounce.",
+        "Limit switches are digital, not ADC-sampled.",
+        "Pull-up resistors carry microamps and do not heat up."
+      ]
+    },
+    {
+      "id": "sen_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["potentiometer", "break-beam"],
+      "prompt": "What are the main limitations of rotary potentiometers for joint sensing, and how can a dual break-beam sensor detect direction of motion?",
+      "model_answer": "Potentiometers suffer from mechanical wiper wear, limited rotation range (typically <300 deg), and resistance drift over time. A dual break-beam sensor places two emitter-detector pairs slightly offset: whichever beam breaks (or clears) first indicates the direction of travel.",
+      "key_concepts": ["wear|friction", "limited range|dead zone", "drift", "two beams|offset", "sequence|order|first"],
+      "bullet_points": [
+        "Soft pots (membrane potentiometers) measure linear position via touch pressure.",
+        "Single break-beam detects presence/counting; dual offset break-beam detects direction (similar to quadrature)."
+      ]
+    },
+    {
+      "id": "sen_10",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["ir", "modulation"],
+      "prompt": "Why do IR proximity/remote receivers commonly use modulated IR (e.g., 38 kHz carrier) and optical polarization or hoods?",
+      "options": [
+        "To reject constant ambient sunlight/indoor lighting noise and isolate the intended emitter signal",
+        "To convert infrared light into ultrasonic sound waves",
+        "To allow IR light to pass through solid steel walls",
+        "To eliminate the need for any photodiode"
+      ],
+      "correct_index": 0,
+      "explanation": "Sunlight and room lights contain strong unmodulated IR. Bandpass-filtering for a specific modulation frequency (like 38 kHz) lets the receiver ignore steady ambient light.",
+      "distractor_notes": [
+        "IR stays electromagnetic; it does not convert to sound.",
+        "IR does not penetrate opaque steel.",
+        "A photodiode or phototransistor is still required as the detector."
+      ]
+    },
+    {
+      "id": "sen_11",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["pir", "mmwave", "presence"],
+      "prompt": "Compare Passive Infrared (PIR) sensors vs. radar/mmWave sensors for detecting human presence in a room.",
+      "model_answer": "PIR sensors detect changes in infrared heat radiation across Fresnel lens zones, so they are low-power and cheap, but they miss stationary people and cannot see through glass/walls. Radar/mmWave sensors actively emit RF waves and detect Doppler shifts from tiny movements (even breathing), working through thin non-metal barriers and detecting stationary occupants, at higher cost and power.",
+      "key_concepts": ["infrared|heat", "motion|changes", "stationary", "mmwave|radar", "doppler|breathing", "power"],
+      "bullet_points": [
+        "PIR: passive, low power, cheap, misses motionless humans.",
+        "mmWave radar: active, detects micro-motion (breathing), works in dark/warm rooms, higher power/cost."
+      ]
+    },
+    {
+      "id": "sen_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["imu", "accelerometer", "gyroscope"],
+      "prompt": "What is the key complementarity between an accelerometer and a gyroscope inside an IMU?",
+      "options": [
+        "Accelerometers measure linear acceleration plus gravity (noisy during motion, no long-term drift); gyroscopes measure angular velocity (smooth short-term, suffer integration drift over time)",
+        "Accelerometers measure magnetic north; gyroscopes measure altitude",
+        "Gyroscopes measure linear speed in m/s without drift",
+        "Accelerometers only work in zero gravity"
+      ],
+      "correct_index": 0,
+      "explanation": "Fusing both (often with a magnetometer in a 9-DOF IMU) cancels high-frequency vibration noise on the accelerometer and long-term integration drift on the gyroscope.",
+      "distractor_notes": [
+        "Magnetometers measure magnetic fields (north), and barometers measure altitude.",
+        "Gyroscopes measure angular velocity (deg/s or rad/s) and drift when integrated.",
+        "Accelerometers use gravity as a vertical reference."
+      ]
+    },
+    {
+      "id": "sen_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["magnetometer", "hall-effect", "reed"],
+      "prompt": "Differentiate a Hall-effect sensor, a reed switch, and a 3-axis magnetometer.",
+      "model_answer": "A reed switch is a passive mechanical pair of ferromagnetic contacts sealed in glass that snap closed near a magnet. A Hall-effect sensor is a solid-state semiconductor outputting a digital or analog voltage proportional to magnetic flux density (no moving parts/bounce). A 3-axis magnetometer measures Earth's magnetic field vector to act as a digital compass.",
+      "key_concepts": ["reed switch", "mechanical|contacts", "hall-effect", "solid-state|no moving parts", "magnetometer", "earth|compass"],
+      "bullet_points": [
+        "Reed switch: zero standby power, mechanical wear/bounce.",
+        "Hall-effect: solid-state, fast, ideal for brushless motor commutation or non-contact limit/RPM sensing.",
+        "Magnetometer: sensitive to nearby motors/steel (hard/soft iron distortion)."
+      ]
+    },
+    {
+      "id": "sen_14",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["gps", "trilateration"],
+      "prompt": "How does GPS compute a receiver's 3D position and clock offset?",
+      "options": [
+        "By trilateration using time-of-flight radio signals from at least 4 satellites",
+        "By measuring magnetic field strength from 2 ground towers",
+        "By bouncing ultrasonic pulses off the ionosphere",
+        "By integrating wheel encoder ticks from the factory"
+      ],
+      "correct_index": 0,
+      "explanation": "GPS measures signal travel time (distance) from multiple satellites; 3 satellites give 3D intersection spheres and a 4th resolves receiver clock bias.",
+      "distractor_notes": [
+        "GPS uses RF satellite time-of-flight, not magnetic towers, sound, or encoders."
+      ]
+    },
+    {
+      "id": "sen_15",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["ultrasonic", "rangefinding"],
+      "prompt": "Write the ultrasonic distance formula and list three real-world failure modes of ultrasonic rangefinders.",
+      "model_answer": "Distance = (time_of_flight * speed_of_sound) / 2 (dividing by 2 for round-trip travel). Failure modes include: acoustic absorption by soft/fuzzy surfaces (fabric, foam), specular reflection off angled smooth walls, minimum dead-zone range (ringing), wide beam cone hitting unintended side objects, and cross-talk between nearby units.",
+      "key_concepts": ["speed of sound", "divide by 2|round trip", "absorption|soft", "angled|specular", "minimum range|cone|cross-talk"],
+      "bullet_points": [
+        "Speed of sound in air (~343 m/s at 20 C) varies with air temperature.",
+        "Wide conical beam means a small nearby edge can dominate the return."
+      ]
+    },
+    {
+      "id": "sen_16",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["tof", "lidar", "rangefinding"],
+      "prompt": "How does an optical Time-of-Flight (ToF) sensor like the VL53L0X improve on ultrasonic and simple IR proximity sensors?",
+      "options": [
+        "It uses a narrow modulated laser pulse and measures photon travel time, giving accurate distance largely independent of target color or acoustic softness",
+        "It uses sound waves that travel faster than light",
+        "It works by physically touching the target with a probe",
+        "It requires no line of sight and sees through brick walls"
+      ],
+      "correct_index": 0,
+      "explanation": "Unlike analog IR intensity (which varies wildly with surface reflectivity/color) and ultrasonic (wide cone, soft-surface absorption), laser ToF measures actual light travel time in a tight beam.",
+      "distractor_notes": [
+        "Light is vastly faster than sound.",
+        "ToF is non-contact optical ranging.",
+        "Optical ToF still requires line of sight and can struggle with mirrors or strong sunlight."
+      ]
+    },
+    {
+      "id": "sen_17",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["capacitive", "touch"],
+      "prompt": "How does capacitive touch/proximity sensing work, and what environmental factor commonly causes false triggers?",
+      "model_answer": "Capacitive sensors measure changes in electrical capacitance of a conductive pad when a nearby conductive/high-dielectric object (like a human finger) alters the electric field. Water droplets, high humidity, or ungrounded power supplies frequently cause false triggers.",
+      "key_concepts": ["capacitance", "electric field", "dielectric|conductive|finger", "water|moisture|humidity"],
+      "bullet_points": [
+        "Works through thin non-conductive overlays (glass, plastic).",
+        "Rain or spills on outdoor pads can mimic touch."
+      ]
+    },
+    {
+      "id": "sen_18",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["signal processing"],
+      "prompt": "Which signal-processing technique converts a noisy continuous analog sensor stream into a clean binary decision while avoiding rapid flicker near the boundary?",
+      "options": [
+        "Filtering/averaging combined with thresholding and hysteresis",
+        "Removing all pull-up resistors",
+        "Increasing the ADC AREF voltage to 100 V",
+        "Replacing the sensor with an open-loop timer"
+      ],
+      "correct_index": 0,
+      "explanation": "Averaging/low-pass filtering smooths high-frequency noise, and hysteresis (separate upper/lower thresholds) prevents chattering right at the cutoff.",
+      "distractor_notes": [
+        "Removing pull-ups creates floating pins; 100 V destroys the ADC."
+      ]
+    },
+    {
+      "id": "sen_19",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["temperature", "thermal"],
+      "prompt": "Compare contact temperature sensors (thermistors/thermocouples) with non-contact IR thermal arrays.",
+      "model_answer": "Contact sensors require physical thermal conduction and wait for thermal equilibrium, measuring one local point cheaply and accurately. Non-contact IR thermal sensors/arrays measure emitted blackbody IR radiation instantaneously from a distance and can map heat across a 2D grid (e.g., spotting a warm person), though emissivity and field-of-view affect accuracy.",
+      "key_concepts": ["contact|conduction", "equilibrium", "non-contact|ir radiation", "distance", "array|grid|emissivity"],
+      "bullet_points": [
+        "Use contact sensors for 3D printer hotends or battery packs.",
+        "Use non-contact IR arrays for low-res heat imaging or moving targets."
+      ]
+    },
+    {
+      "id": "sen_20",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["datasheets"],
+      "prompt": "Before wiring a new sensor to a 3.3 V microcontroller, which datasheet specifications are most critical to verify first?",
+      "options": [
+        "Supply voltage range, logic-level compatibility, communication interface (I2C/SPI/analog), and pinout",
+        "Only the shipping weight and plastic case color",
+        "The manufacturer's stock ticker symbol",
+        "Only the maximum storage temperature in a warehouse"
+      ],
+      "correct_index": 0,
+      "explanation": "Exceeding 3.3 V on non-tolerant GPIO/ADC pins can permanently damage the controller; verifying voltage, bus type, I2C address, and pinout prevents hardware destruction.",
+      "distractor_notes": [
+        "Physical weight/color do not prevent electrical damage."
+      ]
+    },
+    {
+      "id": "sen_21",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["sensor suite", "cat door", "design"],
+      "prompt": "Design an Automatic Pet Door: Presence vs. Identification",
+      "scenario_context": "A homeowner wants an automated pet door that unlocks ONLY for their own cat, stays locked against raccoons or neighborhood cats, and never crushes the pet's tail.",
+      "parts": [
+        "Choose sensors for (a) approaching presence detection and (b) specific animal identification, explaining why one sensor alone fails.",
+        "Choose a safety sensor to prevent the motorized door from closing on the pet.",
+        "Identify one environmental failure mode and how to mitigate it."
+      ],
+      "rubric_items": [
+        "Separates presence detection (PIR, break-beam, or ultrasonic/ToF) from identification (RFID collar tag or vision classifier).",
+        "Explains why PIR/ultrasonic alone would let raccoons or stray cats inside.",
+        "Includes a safety/pinch sensor (dual break-beam across threshold, pressure strip, or motor current-sense stall).",
+        "Notes an environmental issue (sunlight blinding IR break-beam, RFID read range limits, or wet fur/snow) and a mitigation."
+      ],
+      "model_solution": "1) Detection vs. ID: Use a low-power PIR or short-range ToF sensor to wake the system when an animal approaches, paired with an RFID reader (reading the cat's collar/microchip) for identification. A PIR or break-beam alone cannot distinguish your cat from a raccoon.\n2) Tail safety: Place a modulated IR break-beam (or pressure mat) across the door frame plus motor current monitoring so closing stops/reverses immediately if obstructed.\n3) Environmental mitigation: Modulate the IR break-beam (38 kHz) and recess it under a hood so direct sunlight does not blind the receiver."
+    },
+    {
+      "id": "sen_22",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["i2c", "troubleshooting", "adc"],
+      "prompt": "Troubleshoot a Multi-Sensor I2C and Analog Rig",
+      "scenario_context": "A student connects two identical I2C ToF distance sensors (VL53L0X) and one analog photoresistor divider to a 3.3 V microcontroller. The I2C bus hangs completely, and the photoresistor pin always reads 0 even in bright light.",
+      "parts": [
+        "Diagnose why the I2C bus is failing with two identical VL53L0X sensors.",
+        "Diagnose two likely causes for the photoresistor divider reading 0.",
+        "Describe how to fix both issues cleanly."
+      ],
+      "rubric_items": [
+        "Identifies I2C address collision (both identical sensors share the same default 7-bit address) or missing pull-up resistors.",
+        "Explains fix for I2C collision: toggle XSHUT/enable pins to reassign addresses at boot, or use an I2C multiplexer (TCA9548A).",
+        "Identifies divider wiring error (photoresistor/fixed resistor swapped or shorted to GND) or reading an unconfigured/digital pin.",
+        "Mentions checking continuity/multimeter and verifying ADC channel + AREF."
+      ],
+      "model_solution": "1) I2C failure: Two identical VL53L0X boards share the exact same default I2C address, causing bus contention. Either hold one sensor's XSHUT pin LOW while reassigning the other's address at startup, or place them behind an I2C multiplexer. Also verify 4.7 kOhm pull-ups on SDA/SCL.\n2) Photoresistor reading 0: Either the divider output node is shorted to GND (or the fixed resistor is missing/open to VCC), or the code is reading the wrong pin/digital mode instead of the ADC channel. Probe the node with a multimeter to separate hardware wiring from firmware."
+    }
+  ]
+}

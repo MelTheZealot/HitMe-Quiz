@@ -1,0 +1,320 @@
+{
+  "pack_id": "06_control_architectures",
+  "title": "06. Control Architectures (Deliberative, Reactive, Hybrid)",
+  "description": "SPA, STRIPS difference tables, Frame Problem, S-R reflexes/taxes/FAPs, schemas, potential fields, subsumption, and 3-layer hybrid architectures.",
+  "order": 6,
+  "questions": [
+    {
+      "id": "arc_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["goals", "conflicts"],
+      "prompt": "What are the three general strategies for managing conflicting goals in an autonomous system?",
+      "model_answer": "You can (1) combine goals into a blended objective/vector, (2) prioritize them into a strict hierarchy so safety overrides secondary tasks, or (3) eliminate/abandon lower-value goals that cannot be satisfied safely.",
+      "key_concepts": ["combine", "prioritize", "eliminate|drop|abandon"],
+      "bullet_points": [
+        "Guarded control is an example of prioritizing safety reflexes over operator/mission commands."
+      ]
+    },
+    {
+      "id": "arc_02",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["world model", "spa"],
+      "prompt": "Which three categories of world models are used in Sense-Plan-Act (SPA) systems?",
+      "options": [
+        "Predefined (hardcoded map/rules), Sensor-based (built/updated from live readings), and Cognitive (rich semantic/symbolic knowledge)",
+        "Analog, PWM, and SPI",
+        "Brushed, Brushless, and Stepper",
+        "Static, Dynamic, and Holonomic"
+      ],
+      "correct_index": 0,
+      "explanation": "World models range from predefined static models, to sensor-derived occupancy/feature models, to cognitive symbolic representations supporting reasoning.",
+      "distractor_notes": [
+        "The other options list electrical signals, motor types, and stability/kinematics terms."
+      ]
+    },
+    {
+      "id": "arc_03",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["deliberative", "strips", "frame problem"],
+      "prompt": "Explain the Deliberative (Sense-Plan-Act) paradigm, how STRIPS represents planning, and what the Frame Problem is.",
+      "model_answer": "Deliberative architecture senses the world, updates a global world model, plans a complete action sequence using search/symbolic reasoning, and then executes it. STRIPS represents an initial state, a goal state, and operators (preconditions, add-lists, delete-lists) organized via difference tables. The Frame Problem is the massive storage and processing overhead of tracking what stays unchanged vs. what changes after every action in a complex world.",
+      "key_concepts": ["sense-plan-act|spa", "world model", "strips", "add|delete|preconditions", "frame problem", "unchanged|overhead|brittle"],
+      "bullet_points": [
+        "Deliberative plans are slow to compute and brittle if the environment changes mid-execution."
+      ]
+    },
+    {
+      "id": "arc_04",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["deliberative", "hierarchy"],
+      "prompt": "In classic hierarchical deliberative planning, what is the correct top-down order of layers?",
+      "options": [
+        "Mission Planner -> Navigator -> Pilot",
+        "Pilot -> Mission Planner -> Navigator",
+        "Reactive Reflex -> Subsumption -> STRIPS",
+        "Sensor Driver -> PWM -> Mission Planner"
+      ],
+      "correct_index": 0,
+      "explanation": "The Mission Planner sets high-level objectives, the Navigator chooses global routes/waypoints, and the Pilot executes local path segments and obstacle maneuvers.",
+      "distractor_notes": [
+        "Mission Planner is always the highest abstraction layer, Pilot the lowest."
+      ]
+    },
+    {
+      "id": "arc_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["reactive", "fap", "taxis"],
+      "prompt": "Distinguish between a Reflex, a Taxis (e.g., phototaxis, chemotaxis, tropotaxis), and a Fixed-Action Pattern (FAP) in reactive behavior.",
+      "model_answer": "A reflex is an immediate, involuntary stimulus-response (S-R) reaction to a trigger (like a bump switch reversing motors). A taxis is a directed orientation/movement toward or away from a stimulus gradient (phototaxis = light, chemotaxis = chemicals, tropotaxis = balancing bilateral sensors). A Fixed-Action Pattern (FAP) is a coordinated motor sequence triggered by a releaser whose response persists longer than the original stimulus.",
+      "key_concepts": ["reflex|immediate", "taxis|gradient|directed", "fixed-action pattern|fap", "persists longer|releaser"],
+      "bullet_points": [
+        "S-R behaviors bypass slow symbolic world-modeling and react in milliseconds."
+      ]
+    },
+    {
+      "id": "arc_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["reactive", "schemas", "affordances"],
+      "prompt": "In schema-based reactive systems, what is a 'perceptual affordance'?",
+      "options": [
+        "A cue or feature directly perceived in the environment that signals an opportunity for a specific action (e.g., a doorway affords passing through)",
+        "The dollar cost of purchasing a lidar unit",
+        "A STRIPS delete-list predicate",
+        "The maximum current rating of an H-bridge"
+      ],
+      "correct_index": 0,
+      "explanation": "Perceptual schemas extract affordances directly from sensor data and feed motor schemas without constructing a full cognitive world model.",
+      "distractor_notes": [
+        "Affordances are perception-action couplings, not hardware prices or symbolic STRIPS rules."
+      ]
+    },
+    {
+      "id": "arc_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["arbitration", "fusion"],
+      "prompt": "Contrast Command Arbitration vs. Command Fusion when multiple concurrent reactive behaviors output conflicting motor requests.",
+      "model_answer": "Command arbitration selects a single winning behavior to take exclusive control (via priority/subsumption or voting). Command fusion combines outputs from multiple active behaviors simultaneously (typically via vector summation of potential fields) to produce a blended motion.",
+      "key_concepts": ["arbitration", "single winner|priority|exclusive", "fusion", "combine|blend|vector sum"],
+      "bullet_points": [
+        "Arbitration prevents averaging two opposite turns into driving straight into an obstacle.",
+        "Fusion produces smooth, natural obstacle avoidance when combined with goal attraction."
+      ]
+    },
+    {
+      "id": "arc_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["potential fields"],
+      "prompt": "Which potential field shape creates a vortex/swirling guidance around an obstacle or guides an agent smoothly along a hallway wall?",
+      "options": [
+        "Tangential (or perpendicular) field",
+        "Pure uniform field",
+        "Pure radial attraction field centered on the obstacle",
+        "Zero field"
+      ],
+      "correct_index": 0,
+      "explanation": "Tangential fields push around an obstacle's perimeter (avoiding local minima), and perpendicular fields push laterally relative to a wall/line; radial attraction pulls toward goals while repulsion pushes away from hazards.",
+      "distractor_notes": [
+        "A uniform field points in one constant direction everywhere.",
+        "Attracting toward an obstacle causes a collision."
+      ]
+    },
+    {
+      "id": "arc_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["potential fields", "local minima"],
+      "prompt": "What is the classic failure mode of potential-field command fusion (equilibrium / cancellation), and how can it be mitigated?",
+      "model_answer": "When an attractive goal vector and a repulsive obstacle vector are equal and opposite (or two obstacles create symmetric repulsion), their vector sum cancels to zero, trapping the agent in a local minimum. Mitigations include adding random noise/jitter, tangential fields, or virtual state timers/FAP escape behaviors.",
+      "key_concepts": ["local minimum|equilibrium|cancel", "equal and opposite|zero", "tangential|noise|escape"],
+      "bullet_points": [
+        "Box canyons and narrow doorways are classic local-minimum traps for pure potential fields."
+      ]
+    },
+    {
+      "id": "arc_10",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["subsumption", "brooks"],
+      "prompt": "How does Rodney Brooks' Subsumption Architecture coordinate multiple concurrent behavioral layers?",
+      "options": [
+        "Higher-priority (or lower/survival) competence layers run in parallel and can inhibit outputs or suppress inputs of other layers without a central planner",
+        "It compiles a STRIPS difference table before every wheel tick",
+        "Only one layer is allowed to exist in memory at a time",
+        "All layers average their outputs equally using potential fields"
+      ],
+      "correct_index": 0,
+      "explanation": "Subsumption uses asynchronous finite-state modules wired in layers; higher layers subsume (override/inhibit/suppress) lower layers directly when triggered.",
+      "distractor_notes": [
+        "Subsumption is purely reactive with no STRIPS planner and uses arbitration (suppression/inhibition), not vector averaging."
+      ]
+    },
+    {
+      "id": "arc_11",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["reactive", "whiskers", "corners"],
+      "prompt": "Why does a purely stateless reactive whisker-switch agent get stuck oscillating in a 90-degree corner, and how do virtual state flags or timers solve it?",
+      "model_answer": "A stateless agent hitting the left whisker turns right and hits the right whisker, then turns left and hits the left whisker forever. Adding a short-term virtual state flag or timer (e.g., 'recently bumped -> back up and turn 120 deg') creates a brief Fixed-Action Pattern that breaks the symmetric oscillation.",
+      "key_concepts": ["oscillate|ping-pong|corner", "stateless", "timer|flag|memory", "break symmetry|escape"],
+      "bullet_points": [
+        "This minimal internal state does not build a map; it simply prevents infinite reflex loops."
+      ]
+    },
+    {
+      "id": "arc_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["hybrid", "3-layer"],
+      "prompt": "In a 3-layer Hybrid Architecture (Deliberative + Sequencing + Reactive), what is the primary job of the middle Sequencing (Executive) layer?",
+      "options": [
+        "Reconcile timescales, translate symbolic plans into reactive behavior sets/parameters, monitor execution, and handle local conflicts or replanning",
+        "Directly generate 20 kHz motor PWM signals",
+        "Replace all sensors with hardcoded STRIPS rules",
+        "Perform raw image pixel convolution"
+      ],
+      "correct_index": 0,
+      "explanation": "The deliberative layer thinks slowly in symbols/maps, while the reactive layer acts in milliseconds on raw sensor vectors. The middle sequencing layer bridges their timescales, representations, and conflicts.",
+      "distractor_notes": [
+        "PWM generation belongs in low-level motor drivers/reactive control, not the executive sequencer."
+      ]
+    },
+    {
+      "id": "arc_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["hybrid", "replanning"],
+      "prompt": "Explain the difference between Offline and Online planning, and how hybrid systems use partial-plan reuse or macro operators to speed up dynamic replanning.",
+      "model_answer": "Offline planning computes the entire plan before execution starts (cheap at runtime, brittle to surprises). Online planning updates or replans while the agent is actively operating. To avoid recomputing from scratch, hybrid planners reuse unaffected partial plans, cache macro operators (pre-packaged sub-sequences), or use situational minimaps.",
+      "key_concepts": ["offline|before execution", "online|during execution", "replan", "partial plan|macro|minimap"],
+      "bullet_points": [
+        "If one hallway is blocked, only the affected segment needs replanning rather than the whole mission."
+      ]
+    },
+    {
+      "id": "arc_14",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["reactive", "deliberative"],
+      "prompt": "Which statement accurately captures a core weakness of purely Reactive systems compared to Deliberative systems?",
+      "options": [
+        "Purely reactive systems lack long-term memory and global foresight, so they cannot plan optimal multi-room routes or reason about unseen goals",
+        "Reactive systems are always slower than STRIPS planners",
+        "Reactive systems suffer severely from the symbolic Frame Problem",
+        "Reactive systems cannot avoid sudden moving obstacles"
+      ],
+      "correct_index": 0,
+      "explanation": "Reactive systems excel at fast obstacle avoidance and local survival, but without memory or global planning they wander, get trapped in dead ends, and cannot optimize multi-step missions.",
+      "distractor_notes": [
+        "Reactive systems are faster, not slower, and do not use symbolic STRIPS frames."
+      ]
+    },
+    {
+      "id": "arc_15",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["reactive", "conscious", "reflexive"],
+      "prompt": "Compare Reflexive, Reactive, and Conscious levels of behavioral response.",
+      "model_answer": "Reflexive responses are hardwired, instantaneous reactions to raw triggers (emergency stop on bump). Reactive responses select/adjust behaviors dynamically based on current sensory context (wall-following, obstacle steering). Conscious (deliberative) responses involve explicit reasoning, prediction, and multi-step planning over internal models.",
+      "key_concepts": ["reflexive|instant|hardwired", "reactive|sensory context", "conscious|deliberative|planning"],
+      "bullet_points": [
+        "3-layer hybrid architectures map closely onto these three timescales."
+      ]
+    },
+    {
+      "id": "arc_16",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["reactive", "releaser"],
+      "prompt": "In ethology-inspired reactive control, what is a 'releaser mechanism'?",
+      "options": [
+        "A specific sensory trigger condition that activates or unlocks a latent behavior or Fixed-Action Pattern",
+        "A mechanical solenoid that drops a payload",
+        "A Python garbage-collection routine",
+        "A method for deleting STRIPS preconditions"
+      ],
+      "correct_index": 0,
+      "explanation": "A releaser is a perceptual trigger (such as detecting a red target or an edge drop-off) that turns on a corresponding motor schema or FAP.",
+      "distractor_notes": [
+        "It is a behavioral trigger concept, not a mechanical latch or memory-management tool."
+      ]
+    },
+    {
+      "id": "arc_17",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["strips", "difference table"],
+      "prompt": "What is a STRIPS difference table used for during means-ends analysis?",
+      "model_answer": "A STRIPS difference table maps each discrepancy between the current world state and the goal state to the candidate operators/actions whose add-lists resolve that difference, letting the planner select relevant actions and recursively satisfy their preconditions.",
+      "key_concepts": ["difference|discrepancy", "current|goal", "operators|actions", "preconditions|add-list"],
+      "bullet_points": [
+        "Means-ends analysis reduces search branching compared to blind forward search."
+      ]
+    },
+    {
+      "id": "arc_18",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["potential fields", "uniform"],
+      "prompt": "When designing a potential-field navigator, how is a Uniform field typically used?",
+      "options": [
+        "To push the agent steadily in a single preferred compass/corridor direction",
+        "To pull the agent inward toward a single point goal",
+        "To spin the agent in place indefinitely",
+        "To repel the agent away from a point obstacle"
+      ],
+      "correct_index": 0,
+      "explanation": "A uniform field applies the same vector everywhere (e.g., 'head North' or 'move down the hallway'), whereas attraction points inward to a goal and repulsion points outward from obstacles.",
+      "distractor_notes": [
+        "Inward pull is an attraction field; outward push is repulsion; spinning is tangential."
+      ]
+    },
+    {
+      "id": "arc_19",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["strips", "deliberative"],
+      "prompt": "Build a STRIPS Action Set & Difference Table for a Delivery Agent",
+      "scenario_context": "An indoor delivery unit starts at Dock A with an empty tray. Its goal is to have Package P delivered at Office B. Available actions: Move(from, to), PickUp(item, loc), DropOff(item, loc).",
+      "parts": [
+        "Write the Initial State and Goal State predicates.",
+        "Define preconditions, add-list, and delete-list for PickUp(item, loc) and Move(from, to).",
+        "Identify one real-world failure that could break this brittle STRIPS plan mid-execution."
+      ],
+      "rubric_items": [
+        "States clear initial predicates: At(Agent, DockA), At(P, DockA) or At(P, Storage), TrayEmpty().",
+        "States goal predicate: At(P, OfficeB).",
+        "Defines Move(from, to): Pre: At(Agent, from); Add: At(Agent, to); Del: At(Agent, from).",
+        "Defines PickUp(item, loc): Pre: At(Agent, loc), At(item, loc), TrayEmpty(); Add: Holding(item); Del: At(item, loc), TrayEmpty().",
+        "Identifies a real-world failure (e.g., closed door, moving person blocking path, dropped package) showing why pure SPA is brittle."
+      ],
+      "model_solution": "1) Initial: At(Agent, DockA), At(P, DockA), TrayEmpty(). Goal: At(P, OfficeB).\n2) Move(from, to): Preconditions={At(Agent, from)}; Add={At(Agent, to)}; Delete={At(Agent, from)}. PickUp(item, loc): Preconditions={At(Agent, loc), At(item, loc), TrayEmpty()}; Add={Holding(item)}; Delete={At(item, loc), TrayEmpty()}.\n3) Brittleness: If a hallway door is unexpectedly closed or a person steps in front of the unit, the open-loop STRIPS plan has no reactive obstacle avoidance or online replanning unless wrapped in a hybrid architecture."
+    },
+    {
+      "id": "arc_20",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["hybrid", "subsumption", "guarded control"],
+      "prompt": "Design a 3-Layer Hybrid Architecture with Resumable Guarded Control",
+      "scenario_context": "A warehouse carrier runs multi-room delivery routes computed by a deliberative planner, but people frequently step into aisles and occasionally a human operator takes manual remote control.",
+      "parts": [
+        "Assign responsibilities to the Deliberative, Sequencing, and Reactive layers.",
+        "Explain how Guarded Control can pause/cancel a maneuver safely when a hazard appears and resume once clear.",
+        "Explain how a safe shutdown sequence protects an onboard Single-Board Computer (SBC) when battery is critical."
+      ],
+      "rubric_items": [
+        "Deliberative: global route/task planning; Sequencing: waypoint tracking, mode switching, replanning; Reactive: emergency stop, whisker/lidar avoidance.",
+        "Guarded control: reactive layer overrides/pauses active motion without erasing the high-level goal, resuming or replanning when clear.",
+        "Mentions avoiding abrupt power cuts on SBC (SD card/filesystem corruption) by signaling clean OS shutdown via GPIO/serial before power-off."
+      ],
+      "model_solution": "1) Layers: Deliberative computes multi-room delivery order and topological paths. Sequencing feeds one waypoint at a time, monitors progress, and triggers replanning if an aisle stays blocked. Reactive runs high-rate lidar/bump safety reflexes.\n2) Resumable guarded control: If a person steps out, the reactive layer immediately halts/swerves (overriding both the sequencer and any remote operator) while preserving the sequencer's current waypoint state so the task resumes or replans cleanly once safe.\n3) Safe SBC shutdown: When interoceptive battery monitoring hits critical voltage, a supervisory microcontroller signals the SBC to run a clean OS shutdown (`shutdown -h now`) and waits for a heartbeat-off before cutting main power, preventing filesystem corruption."
+    }
+  ]
+}

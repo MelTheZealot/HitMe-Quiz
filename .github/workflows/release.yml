@@ -1,0 +1,80 @@
+name: Build Cross-Platform Releases
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: HitMe-Quiz-Linux
+            binary_path: dist/HitMe-Quiz
+          - os: windows-latest
+            artifact_name: HitMe-Quiz-Windows
+            binary_path: dist/HitMe-Quiz.exe
+          - os: macos-latest
+            artifact_name: HitMe-Quiz-macOS
+            binary_path: dist/HitMe-Quiz.app
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Build standalone executable
+        run: python build.py
+
+      - name: Package macOS app bundle
+        if: matrix.os == 'macos-latest'
+        run: zip -r dist/HitMe-Quiz-macOS.zip dist/HitMe-Quiz.app
+
+      - name: Upload workflow artifact (Linux / Windows)
+        if: matrix.os != 'macos-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.binary_path }}
+
+      - name: Upload workflow artifact (macOS)
+        if: matrix.os == 'macos-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: dist/HitMe-Quiz-macOS.zip
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/HitMe-Quiz-Linux/*
+            artifacts/HitMe-Quiz-Windows/*
+            artifacts/HitMe-Quiz-macOS/*
+          generate_release_notes: true

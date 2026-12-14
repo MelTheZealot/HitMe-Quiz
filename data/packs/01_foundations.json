@@ -1,0 +1,350 @@
+{
+  "pack_id": "01_foundations",
+  "title": "01. Foundations & Autonomy",
+  "description": "Agent definitions, design principles, the 3 D's, levels of autonomy, supervisory/guarded control, and basic drive mechanics.",
+  "order": 1,
+  "questions": [
+    {
+      "id": "fnd_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["definition", "primitives"],
+      "prompt": "State the working definition of an autonomous mechanical agent and name its three core primitives.",
+      "model_answer": "An autonomous mechanical agent is a mechanical device that fulfills a task by accepting one or more inputs, applying logic rules, and producing an output that modifies its own state and/or its environment. Its three core primitives are Sense, Plan (or Think), and Act.",
+      "key_concepts": ["mechanical device", "inputs", "logic rules", "output", "modifies state|environment", "sense", "plan|think", "act"],
+      "bullet_points": [
+        "Input -> logic rules -> output modifying state and/or environment.",
+        "Definitions are intentionally fuzzy around edge cases like vending machines, crane games, or 3D printers.",
+        "Core primitives: Sense, Plan (Think), and Act."
+      ]
+    },
+    {
+      "id": "fnd_02",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["definition", "ambiguity"],
+      "prompt": "Why is a classic vending machine often cited as an ambiguous boundary case for the definition of an autonomous mechanical device?",
+      "options": [
+        "It accepts inputs, applies logic rules, and modifies state/environment, yet lacks mobility or general intelligence",
+        "It uses no electrical power or sensors of any kind",
+        "It relies exclusively on continuous human teleoperation",
+        "It has six degrees of freedom in its dispensing arm"
+      ],
+      "correct_index": 0,
+      "explanation": "A vending machine technically satisfies the input -> logic -> output definition (coin/button input, validation logic, motor output changing inventory state), showing how broad mechanical definitions can be.",
+      "distractor_notes": [
+        "Vending machines use electrical motors, coin validators, and break-beam or drop sensors.",
+        "They are automated, not teleoperated.",
+        "Most vending machines use simple 1-DOF coils or linear slides, not 6-DOF arms."
+      ]
+    },
+    {
+      "id": "fnd_03",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["motivation", "3 Ds"],
+      "prompt": "What are the '3 D's' for deploying autonomous systems, and what two manufacturing traits complement them?",
+      "model_answer": "The 3 D's are Dirty, Dull, and Dangerous tasks. In manufacturing and industrial settings, they are complemented by high precision and repeatability at scale.",
+      "key_concepts": ["dirty", "dull", "dangerous", "precision", "repeatability"],
+      "bullet_points": [
+        "Dirty: environments with grime, waste, or contamination.",
+        "Dull: repetitive tasks where humans lose focus.",
+        "Dangerous: hazardous environments (radiation, bombs, deep sea, space).",
+        "Precision and repeatability exceed human consistency on assembly lines."
+      ]
+    },
+    {
+      "id": "fnd_04",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["design"],
+      "prompt": "Which of the following best reflects good mechanical and sensor design for an autonomous platform?",
+      "options": [
+        "Matching mechanical complexity to the task, keeping a low center of gravity, and placing sensors where they have an unobstructed view",
+        "Maximizing degrees of freedom regardless of task requirements",
+        "Mounting all heavy batteries at the highest point to improve camera height",
+        "Placing range sensors behind drive wheels to protect them from dust"
+      ],
+      "correct_index": 0,
+      "explanation": "Good design matches complexity to the job (avoiding unnecessary failure points), lowers the center of gravity for stability, and positions sensors with clear lines of sight.",
+      "distractor_notes": [
+        "Extra DOF adds weight, cost, power draw, and control complexity.",
+        "A high center of gravity hurts static and dynamic stability and increases tipping risk.",
+        "Obstructing sensors behind wheels blinds the agent to obstacles."
+      ]
+    },
+    {
+      "id": "fnd_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["autonomy", "teleoperation"],
+      "prompt": "Contrast Remote Control (RC), Teleoperation, and Telepresence.",
+      "model_answer": "In RC, the human directly controls the device based on direct line-of-sight observation of the device and environment. In Teleoperation, the human controls the device remotely using sensor and video feedback transmitted from the device. Telepresence goes further by immersing the operator so they feel physically present at the remote site (often with synced head-tracking/audio/haptics).",
+      "key_concepts": ["line of sight|in person", "sensor|feedback", "telepresence", "immersion|present"],
+      "bullet_points": [
+        "RC keeps the operator near the environment, so it does not solve the 'Dangerous' D well.",
+        "Teleoperation removes the operator from danger using remote sensor feeds, without requiring onboard AI.",
+        "Telepresence aims to make the operator feel as if they are actually at the remote location."
+      ]
+    },
+    {
+      "id": "fnd_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["teleoperation", "supervisory"],
+      "prompt": "In supervisory control, what is the difference between Shared Control and Traded Control?",
+      "options": [
+        "In Shared Control the human adds continuous inputs/feedback during execution; in Traded Control the human initiates the action and lets the system finish without interaction",
+        "In Shared Control two humans operate one machine; in Traded Control one human operates two machines",
+        "Shared Control requires full line-of-sight; Traded Control requires an internet connection",
+        "There is no difference; both terms mean full autonomy"
+      ],
+      "correct_index": 0,
+      "explanation": "Under supervisory control, routine safe parts are handled autonomously: Shared Control blends ongoing human guidance with autonomous execution, whereas Traded Control hands off execution completely after initiation.",
+      "distractor_notes": [
+        "Shared vs. traded refers to human-agent interaction timing, not operator headcount.",
+        "Neither requires line-of-sight or internet specifically.",
+        "Both are semi-autonomous modes, not full autonomy."
+      ]
+    },
+    {
+      "id": "fnd_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["guarded control", "mixed initiative"],
+      "prompt": "What is Guarded Control (Mixed Initiative) in semi-autonomous systems?",
+      "model_answer": "Guarded control is a mixed-initiative mode where the system accepts operator commands but overrides or blocks actions that would damage the machine or cause a collision, unless an explicit safety override is engaged ('whoever figures it out first').",
+      "key_concepts": ["mixed initiative", "injure|damage|protect", "override", "safety"],
+      "bullet_points": [
+        "Prevents operator errors caused by latency, poor camera angles, or fatigue.",
+        "Combines human high-level intent with local onboard safety reflexes."
+      ]
+    },
+    {
+      "id": "fnd_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["space", "latency"],
+      "prompt": "Why must deep-space rovers rely on semi-autonomy rather than pure teleoperation?",
+      "options": [
+        "Signal propagation latency over planetary distances makes real-time manual driving impossible",
+        "Radio waves cannot travel through vacuum",
+        "Rovers have no onboard computers",
+        "Human operators cannot read telemetry data"
+      ],
+      "correct_index": 0,
+      "explanation": "Speed-of-light communication delays (minutes to tens of minutes round-trip) mean a rover would drive off a cliff long before an operator saw the hazard and sent a stop command.",
+      "distractor_notes": [
+        "Radio waves travel through vacuum at the speed of light.",
+        "Rovers carry radiation-hardened onboard flight computers.",
+        "Telemetry is routinely read by mission control, just with high latency."
+      ]
+    },
+    {
+      "id": "fnd_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["telesystems"],
+      "prompt": "List the three major subsystems of a classic telesystem and four common operational concerns when operating inside an unknown building.",
+      "model_answer": "A telesystem consists of a local interface (display and control mechanism), a remote agent (sensors, mobility, effector, power), and a communication link between them. Common concerns include: blocked or high-latency comms, getting stuck with poor tactile/proprioceptive feedback, localization difficulty in changing environments, single camera perspective, and erratic lighting.",
+      "key_concepts": ["local interface", "remote agent", "communication", "latency|blocked", "stuck|feedback", "perspective|lighting", "localization"],
+      "bullet_points": [
+        "Local interface: display + control mechanism.",
+        "Remote agent: sensors, mobility, effector, power.",
+        "Concerns: cognitive fatigue, single camera viewpoint, lighting shifts, loss of smell/tactile cues, comms dropouts."
+      ]
+    },
+    {
+      "id": "fnd_10",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["drive", "mechanics"],
+      "prompt": "How does a differential drive platform steer compared to a fixed-axle vehicle?",
+      "options": [
+        "It varies the relative speed and/or direction of its independent left and right drive wheels",
+        "It pivots a single rear rudder in the air",
+        "It shifts its battery pack laterally to lean into turns",
+        "It locks both wheels and slides sideways on omni-rollers"
+      ],
+      "correct_index": 0,
+      "explanation": "Differential drive uses two independently driven wheels on a shared axis; matching speeds drives straight, differing speeds curves, and opposite directions spin in place.",
+      "distractor_notes": [
+        "Air rudders do not steer ground vehicles.",
+        "Weight shifting alone does not steer fixed wheels.",
+        "Omni-rollers are used in holonomic omniwheel drives, not standard differential drives."
+      ]
+    },
+    {
+      "id": "fnd_11",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["mechanics", "motor stall"],
+      "prompt": "What happens electrically and mechanically during a motor stall, and why is it dangerous for a mobile platform?",
+      "model_answer": "During a stall, an external load or jam prevents the motor shaft from rotating while power is still applied. Without back-EMF generated by rotation, current spikes to the maximum stall current, causing rapid overheating (I^2*R), potential driver/MOSFET burnout, and battery voltage brownouts.",
+      "key_concepts": ["shaft stopped|cannot rotate", "back-emf", "stall current|current spike", "heat|burnout", "brownout"],
+      "bullet_points": [
+        "Stall current is much higher than free-running or normal operating current.",
+        "All electrical energy converts to heat instead of mechanical work.",
+        "Can trip fuses, melt windings, or brown out the logic microcontroller."
+      ]
+    },
+    {
+      "id": "fnd_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["physics", "sensors"],
+      "prompt": "When a diverging sensor beam (such as ultrasonic sound or a spotlight) travels twice as far from the emitter, how does the illuminated cross-sectional area scale?",
+      "options": [
+        "It increases by a factor of 4 (scales with distance squared)",
+        "It increases by a factor of 2 (linear scaling)",
+        "It remains constant regardless of distance",
+        "It decreases by a factor of 2"
+      ],
+      "correct_index": 0,
+      "explanation": "Because a cone's radius grows linearly with distance r, its cross-sectional area (pi * r^2) grows with r^2, so doubling distance quadruples the area and reduces intensity to 1/4.",
+      "distractor_notes": [
+        "Diameter/radius scales linearly, not area.",
+        "Only an ideally collimated laser stays nearly constant.",
+        "A diverging beam widens, it does not shrink."
+      ]
+    },
+    {
+      "id": "fnd_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["telesystems", "suitability"],
+      "prompt": "When is a pure telesystem actually preferred over a fully autonomous system or an industrial manipulator?",
+      "model_answer": "Telesystems are best when the task is unstructured and non-repetitive (so fixed industrial manipulators fail), key decisions require human judgment briefly rather than indefinitely, sensor feeds do not saturate the comms link, and trained operators/budget are available.",
+      "key_concepts": ["unstructured", "non-repetitive", "human judgment|human touch", "comms link|bandwidth", "trained personnel"],
+      "bullet_points": [
+        "Structured repetitive tasks -> industrial automation.",
+        "High-latency or saturated links -> need onboard autonomy.",
+        "Continuous long-duration tasks -> operator cognitive fatigue."
+      ]
+    },
+    {
+      "id": "fnd_14",
+      "type": "mcq",
+      "difficulty": "hard",
+      "tags": ["teleoperation", "predator"],
+      "prompt": "Why did early remote-piloted military drones still suffer severe operational limits despite removing the pilot from the cockpit?",
+      "options": [
+        "High satellite latency (~7 seconds), multi-person crew overhead, and operator focus fatigue",
+        "Drones could not carry any cameras",
+        "They could only fly for 30 seconds at a time",
+        "They operated exclusively underwater"
+      ],
+      "correct_index": 0,
+      "explanation": "Early systems required ~7 operators per aircraft (pilot, instruments, landing/takeoff, sensor/comms routing) and suffered ~7-second latency and severe vigilance fatigue.",
+      "distractor_notes": [
+        "They carried optical and instrument payloads.",
+        "Endurance was hours, not seconds.",
+        "They were aerial platforms."
+      ]
+    },
+    {
+      "id": "fnd_15",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["primitives"],
+      "prompt": "In the classic autonomous agent loop, which sequence represents the three fundamental primitives?",
+      "options": [
+        "Sense -> Plan -> Act",
+        "Act -> Compile -> Power",
+        "Broadcast -> Sleep -> Charge",
+        "Encode -> Print -> Reset"
+      ],
+      "correct_index": 0,
+      "explanation": "Autonomous architectures organize behavior around different combinations and feedback paths of Sense, Plan (Think), and Act.",
+      "distractor_notes": [
+        "The other sequences are unrelated software or hardware steps."
+      ]
+    },
+    {
+      "id": "fnd_16",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["design", "center of gravity"],
+      "prompt": "Why does mounting a heavy battery high on a narrow mobile chassis cause problems during acceleration or slope traversal?",
+      "model_answer": "A high center of gravity on a narrow support polygon reduces static and dynamic stability. When accelerating, braking, or traversing a slope, the gravity vector or inertial torque can easily shift outside the polygon of support and tip the platform over.",
+      "key_concepts": ["center of gravity", "polygon of support|base", "tip|topple", "slope|acceleration"],
+      "bullet_points": [
+        "Keep heavy components (batteries, motors) low and centered.",
+        "Wider wheelbase increases the support polygon."
+      ]
+    },
+    {
+      "id": "fnd_17",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["autonomy", "ai"],
+      "prompt": "Which capability is a key reason to add onboard artificial intelligence rather than relying solely on teleoperation?",
+      "options": [
+        "Handling planning, inference, learning, and local perception when comms are slow or blocked",
+        "Eliminating the need for any physical actuators",
+        "Replacing all power supplies with software",
+        "Ensuring a human must approve every wheel revolution"
+      ],
+      "correct_index": 0,
+      "explanation": "AI capabilities (planning, inference, search, vision, knowledge representation) let an agent act reliably despite latency, comms loss, or operator fatigue.",
+      "distractor_notes": [
+        "Actuators and power are always needed for physical action.",
+        "Requiring human approval per revolution defeats autonomy."
+      ]
+    },
+    {
+      "id": "fnd_18",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["mechanics", "fixed axle"],
+      "prompt": "Why can a vehicle with a solid fixed axle (both wheels rigidly locked to one shaft) not turn cleanly without wheel slip?",
+      "model_answer": "During a turn, the outer wheel must travel a longer arc than the inner wheel. A rigid fixed axle forces both wheels to rotate at the same angular velocity, causing tire scrub and slip.",
+      "key_concepts": ["outer wheel", "longer arc|distance", "same speed|angular velocity", "slip|scrub"],
+      "bullet_points": [
+        "Differential gears or independent drive motors solve this.",
+        "Fixed axles are only suited for straight-line motion or intentional skid steering."
+      ]
+    },
+    {
+      "id": "fnd_19",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["teleoperation", "search and rescue"],
+      "prompt": "Design a Semi-Autonomous Search-and-Rescue Platform for Collapsed Buildings",
+      "scenario_context": "You are designing a mobile platform to enter unstable, dark, debris-filled buildings where radio signals attenuate quickly and human entry is unsafe.",
+      "parts": [
+        "Choose the appropriate level of autonomy (RC, pure teleoperation, or guarded semi-autonomy) and justify why.",
+        "Identify three sensory/feedback gaps an operator would face compared to being physically present.",
+        "Propose two mechanical design choices to prevent tipping and getting stuck."
+      ],
+      "rubric_items": [
+        "Selects guarded/semi-autonomous control (handles comms dropouts and prevents operator-induced collisions).",
+        "Notes missing senses: lack of smell/audio/tactile feedback, narrow camera perspective, erratic lighting.",
+        "Addresses comms latency/dropouts and localization in changing rubble.",
+        "Proposes low center of gravity + wide/tracked or articulated mobility for debris.",
+        "Includes sensor placement protection and multi-angle or secondary cameras."
+      ],
+      "model_solution": "1) Use Guarded Semi-Autonomy (mixed initiative): pure RC fails without line of sight, and pure teleoperation fails when concrete blocks radio signals or induces latency. Local reflexes should stop the unit before tipping or colliding.\n2) Operator gaps: single narrow camera perspective, poor depth perception in dust/darkness, and missing tactile/proprioceptive feel (hard to tell if a wheel is wedged or slipping) plus missing smell/sound cues.\n3) Mechanical design: mount batteries low for a low center of gravity, use tracked or high-clearance differential/articulated treads to cross rubble, and protect recessed sensors behind clear guards with onboard illumination."
+    },
+    {
+      "id": "fnd_20",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["design", "troubleshooting"],
+      "prompt": "Diagnose a Top-Heavy Differential Drive Prototype",
+      "scenario_context": "A team builds a two-wheel differential drive cart with a caster wheel. During testing, it tips backward whenever it accelerates forward, veers slightly left when commanded straight, and resets its microcontroller when pushing against a wall.",
+      "parts": [
+        "Explain the mechanical cause of the backward tipping.",
+        "Explain why it veers when commanded straight.",
+        "Explain why pushing against a wall resets the microcontroller."
+      ],
+      "rubric_items": [
+        "Identifies high center of gravity / rear-biased weight distribution during forward acceleration torque.",
+        "Identifies wheel/motor mismatch, friction asymmetry, or lack of encoder feedback (open-loop drift).",
+        "Identifies motor stall current spike causing a battery voltage brownout on the shared logic rail.",
+        "Recommends lowering CoG, adding wheel encoders/closed-loop control, and isolating/decoupling logic power."
+      ],
+      "model_solution": "1) Tipping: Forward acceleration creates reaction torque; with a high or rear-shifted center of gravity, the net force vector falls behind the main axle. Lowering and shifting heavy batteries forward over the drive wheels fixes this.\n2) Veering: Identical open-loop PWM commands rarely produce identical wheel speeds due to motor manufacturing tolerances, gearbox friction, or caster drag. Closed-loop encoder feedback is needed.\n3) Resetting: Pushing a wall stalls the motors, drawing stall current and dragging down battery voltage (brownout). Add decoupling/bulk capacitors, separate or regulate logic power, and limit stall current."
+    }
+  ]
+}

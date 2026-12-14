@@ -1,0 +1,320 @@
+{
+  "pack_id": "05_control_loops",
+  "title": "05. Control Loops & PID",
+  "description": "System state vs FSM states, achievement vs maintenance goals, open vs closed loop, error types, latency, oscillations, P/PD/PID control, and trajectories.",
+  "order": 5,
+  "questions": [
+    {
+      "id": "ctl_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["state", "fsm"],
+      "prompt": "Distinguish between 'system state' (physical/world state) and 'FSM states' (finite state machine modes).",
+      "model_answer": "System state is the continuous or discrete set of physical measurements describing the agent and environment (position, velocity, temperature, battery level). FSM states are discrete behavioral modes or software phases (e.g., IDLE, SEEKING, GRABBING, RETURNING) that transition based on conditions of the system state.",
+      "key_concepts": ["system state|physical|measurements", "fsm|finite state machine", "behavioral modes|discrete", "transitions"],
+      "bullet_points": [
+        "FSM states organize high-level behavior; system state values drive transitions and low-level control."
+      ]
+    },
+    {
+      "id": "ctl_02",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["goals", "control"],
+      "prompt": "What is the difference between an Achievement goal and a Maintenance goal?",
+      "options": [
+        "An achievement goal completes once a target state is reached (e.g., navigate to room B); a maintenance goal requires ongoing control to hold a state against disturbances (e.g., hold temperature at 21 C)",
+        "An achievement goal uses PID, whereas a maintenance goal cannot use sensors",
+        "Maintenance goals always run faster than achievement goals",
+        "Achievement goals never terminate"
+      ],
+      "correct_index": 0,
+      "explanation": "Achievement goals terminate when the goal condition is satisfied. Maintenance goals (thermostat, inverted pendulum balance, wall-following) continuously monitor error and correct disturbances.",
+      "distractor_notes": [
+        "Maintenance goals heavily rely on closed-loop sensor feedback like PID."
+      ]
+    },
+    {
+      "id": "ctl_03",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["open-loop", "closed-loop"],
+      "prompt": "Compare Open-Loop vs. Closed-Loop feedback control, and give one situation where open-loop fails.",
+      "model_answer": "Open-loop control sends actuator commands based purely on time or a pre-calculated model without measuring the actual output. Closed-loop control continuously measures the output via sensors, computes error = target - actual, and adjusts commands accordingly. Open-loop fails whenever disturbances occur (e.g., driving on carpet vs. tile, battery voltage sag, or a heavy payload slowing a motor).",
+      "key_concepts": ["open-loop|no feedback", "closed-loop|feedback|sensor", "error", "disturbance|carpet|battery"],
+      "bullet_points": [
+        "Open-loop example: running a toaster for 90 seconds regardless of bread darkness.",
+        "Closed-loop example: cruise control measuring wheel speed and adjusting throttle."
+      ]
+    },
+    {
+      "id": "ctl_04",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["error", "bang-bang"],
+      "prompt": "Why does simple 'bang-bang' (on/off) control around a single threshold often cause rapid chattering or oscillation?",
+      "options": [
+        "Full actuator power is applied up to the target, so momentum or sensor noise causes repeated overshoot and rapid switching across the threshold",
+        "Bang-bang control uses too much derivative gain",
+        "It cannot turn an actuator off once turned on",
+        "It requires an infinitely fast CPU"
+      ],
+      "correct_index": 0,
+      "explanation": "With no proportional tapering or deadband/hysteresis, full output carries the system past the setpoint (overshoot) and immediately slams the opposite way.",
+      "distractor_notes": [
+        "Bang-bang has no derivative term; it is pure binary switching."
+      ]
+    },
+    {
+      "id": "ctl_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["sampling rate", "error"],
+      "prompt": "What are the key properties of an error signal, and how does an insufficient sampling rate hurt a control loop?",
+      "model_answer": "An error signal has sign/direction (above or below target), magnitude (how far off), and whether it is zero or non-zero. If the sensor sampling rate is too slow relative to system dynamics, the controller reacts to stale data, misses fast disturbances, and induces phase lag and severe oscillation.",
+      "key_concepts": ["zero|non-zero", "magnitude", "direction|sign", "sampling rate", "stale|lag|oscillation"],
+      "bullet_points": [
+        "Control loop frequency must be much faster than the physical system's response time."
+      ]
+    },
+    {
+      "id": "ctl_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["latency", "overshoot"],
+      "prompt": "In a heated water kettle or 3D printer hotend, why does temperature continue rising after the heater turns off (overshoot)?",
+      "options": [
+        "Thermal latency (latent heat stored in the heating element continues conducting into the sensor/water after power stops)",
+        "The temperature sensor reverses polarity when power is cut",
+        "Heat flows from cold water back into the heater",
+        "The PID integral term resets to infinity"
+      ],
+      "correct_index": 0,
+      "explanation": "Physical latency between actuator effort and measured sensor response means energy already in transit keeps pushing the output past the setpoint unless anticipated.",
+      "distractor_notes": [
+        "Sensors do not reverse polarity on heater off; the cause is physical thermal lag."
+      ]
+    },
+    {
+      "id": "ctl_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["noise", "filtering"],
+      "prompt": "How can noisy sensor readings destabilize a closed-loop controller (especially the Derivative term), and how do you mitigate it?",
+      "model_answer": "Sensor noise creates rapid artificial spikes in the instantaneous error. The Derivative (D) term differentiates error (de/dt), amplifying high-frequency noise into violent actuator chatter. Mitigate this with moving-average or low-pass filtering on the sensor/D-term.",
+      "key_concepts": ["noise|spikes", "derivative", "amplify|de/dt", "averaging|low-pass|filter"],
+      "bullet_points": [
+        "Too large a moving-average window adds lag, so balance smoothness vs. responsiveness."
+      ]
+    },
+    {
+      "id": "ctl_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["proportional", "steady-state error"],
+      "prompt": "What is the main limitation of a pure Proportional (P-only) controller?",
+      "options": [
+        "High Kp causes overshoot and oscillation, while low Kp leaves steady-state error when a constant load or friction is present",
+        "P-only controllers cannot react to negative errors",
+        "P-only controllers require knowing the future trajectory",
+        "P-only output is always constant regardless of error"
+      ],
+      "correct_index": 0,
+      "explanation": "In a P-only controller (u = Kp * e), as error approaches zero the drive effort approaches zero, so it may stall short of the target against gravity/friction (steady-state error) or oscillate if Kp is cranked up.",
+      "distractor_notes": [
+        "P-only output scales linearly with signed error."
+      ]
+    },
+    {
+      "id": "ctl_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["pd", "damping"],
+      "prompt": "How does adding a Derivative (D) term to create a PD controller reduce overshoot and oscillation?",
+      "model_answer": "The D term (Kd * de/dt) reacts to the rate of change of error. As the system rushes rapidly toward the target, error is shrinking fast (negative de/dt), so the D term applies a braking/damping force before the setpoint is crossed, reducing momentum and overshoot.",
+      "key_concepts": ["rate of change|de/dt", "damping|braking", "overshoot", "momentum|oscillation"],
+      "bullet_points": [
+        "Think of P as a spring pulling toward the target, and D as a shock absorber/damper resisting fast motion."
+      ]
+    },
+    {
+      "id": "ctl_10",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["pid", "integral"],
+      "prompt": "What problem does the Integral (I) term in a PID controller specifically solve, and what is 'integral windup'?",
+      "options": [
+        "The I term eliminates persistent steady-state error by accumulating error over time; integral windup occurs when an actuator saturates and the accumulated integral grows huge, causing massive overshoot later",
+        "The I term predicts future sensor noise; windup occurs when Kp is zero",
+        "The I term measures instantaneous velocity; windup occurs when the battery is full",
+        "The I term replaces the need for sensors"
+      ],
+      "correct_index": 0,
+      "explanation": "Even a tiny persistent offset integrates over time to boost output and overcome friction/gravity. If the system is blocked or saturated, the integral keeps growing ('winding up') unless clamped or reset.",
+      "distractor_notes": [
+        "Velocity/rate is handled by the D term, not the I term."
+      ]
+    },
+    {
+      "id": "ctl_11",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["pid", "formula"],
+      "prompt": "Summarize the intuitive role of P, I, and D in a PID controller in one sentence each.",
+      "model_answer": "P (Proportional) pushes in proportion to present error; I (Integral) eliminates steady-state offset by summing past error; D (Derivative) damps overshoot by reacting to the rate of error change (future trend).",
+      "key_concepts": ["present error", "past|accumulated|steady-state", "rate|damping|overshoot"],
+      "bullet_points": [
+        "P = present, I = past, D = trend/damping.",
+        "Often PD is enough for clean position control; PI is common for speed/temperature."
+      ]
+    },
+    {
+      "id": "ctl_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["trajectories", "control"],
+      "prompt": "Why do smooth motion controllers follow a time-varying trajectory (series of intermediate setpoints) instead of commanding a single sudden step to the final target?",
+      "options": [
+        "Gradual velocity/acceleration ramps prevent massive initial error spikes, wheel slip, mechanical jerk, and severe overshoot",
+        "Trajectories allow motors to run without electricity",
+        "Step inputs cannot be represented in floating-point numbers",
+        "Trajectories disable all feedback sensors"
+      ],
+      "correct_index": 0,
+      "explanation": "A huge step change in setpoint produces a giant P/D spike that saturates motors, slips tires, and jerks payloads. Trapezoidal or S-curve trajectories keep error bounded over time.",
+      "distractor_notes": [
+        "Trajectories still rely on closed-loop feedback at each time step."
+      ]
+    },
+    {
+      "id": "ctl_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["pid", "tuning"],
+      "prompt": "If a PID-controlled arm oscillates wildly around its target even when stationary, which gain(s) are likely too high or misconfigured?",
+      "model_answer": "Kp is likely too high (over-aggressive spring response), Kd may be too low to damp it (or Kd is so high it amplifies sensor noise), or Ki has wound up.",
+      "key_concepts": ["kp too high", "kd too low|noise", "oscillation", "ki|windup"],
+      "bullet_points": [
+        "Tune step-by-step: start with Kp only until responsive, add Kd to damp overshoot, then add small Ki if steady-state offset remains."
+      ]
+    },
+    {
+      "id": "ctl_14",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["control", "deadband"],
+      "prompt": "What is a deadband (tolerance zone) in a practical position controller?",
+      "options": [
+        "A small error window around the setpoint where the controller stops driving the motor to prevent micro-hunting and motor heating",
+        "The voltage below which a battery explodes",
+        "A broken wire in an encoder",
+        "The maximum speed of a stepper motor"
+      ],
+      "correct_index": 0,
+      "explanation": "Due to backlash and sensor quantization, zeroing error to exact 0.000 is often impossible; a small deadband (e.g., +/- 2 ticks) lets the motor rest cleanly once within tolerance.",
+      "distractor_notes": [
+        "Deadband is an intentional software tolerance around the target."
+      ]
+    },
+    {
+      "id": "ctl_15",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["latency", "sampling"],
+      "prompt": "Give an example of how actuator/physical latency causes overshoot even when a sensor is completely accurate and noise-free.",
+      "model_answer": "In a thermal system (kettle/oven) or heavy vehicle braking, turning off the heater or pressing the brake takes time to affect the measured temperature or speed. Because of this lag, the controller keeps driving until the sensor reaches the setpoint, by which time stored heat or momentum carries the output past the target.",
+      "key_concepts": ["lag|delay", "stored heat|momentum", "past target|overshoot", "turns off"],
+      "bullet_points": [
+        "Derivative control or predictive/feedforward models help compensate for physical lag."
+      ]
+    },
+    {
+      "id": "ctl_16",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["fsm", "control"],
+      "prompt": "Which statement best describes how an FSM interacts with a PID loop in a line-following or target-seeking system?",
+      "options": [
+        "The FSM selects the active high-level mode (e.g., FOLLOW_LINE, AVOID_OBSTACLE, DOCK) and sets goals, while the PID loop continuously computes motor speeds to hold the line or heading",
+        "The PID loop replaces the FSM completely so no modes are needed",
+        "The FSM runs inside the motor's copper windings",
+        "PID only works when the FSM is in the OFF state"
+      ],
+      "correct_index": 0,
+      "explanation": "FSMs handle discrete mode switches and task logic, while continuous feedback loops (PID) execute smooth regulation within each mode.",
+      "distractor_notes": [
+        "Discrete behavioral modes and continuous regulation complement each other."
+      ]
+    },
+    {
+      "id": "ctl_17",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["sampling", "dt"],
+      "prompt": "Why must a discrete digital PID implementation measure or fix the loop time step (dt) when computing I and D terms?",
+      "model_answer": "Integral accumulates error * dt and Derivative computes (error - prev_error) / dt. If loop timing varies (e.g., due to OS scheduling or blocking delays) without scaling by actual dt, the effective Ki and Kd gains fluctuate unpredictably.",
+      "key_concepts": ["dt|time step", "integral|multiply", "derivative|divide", "consistent|fluctuate"],
+      "bullet_points": [
+        "Use a fixed hardware timer interrupt or measure elapsed dt accurately each iteration."
+      ]
+    },
+    {
+      "id": "ctl_18",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["feedforward", "pid"],
+      "prompt": "Why might a vertical elevator arm still sag slightly under P-only control even when at rest?",
+      "options": [
+        "Gravity applies a constant downward torque, requiring a non-zero motor command that P-only control can only produce if a non-zero steady-state error remains",
+        "Gravity reverses direction every second",
+        "Encoders cannot measure vertical angles",
+        "P-only control only works horizontally"
+      ],
+      "correct_index": 0,
+      "explanation": "Because P output = Kp * error, if error were zero, motor torque would be zero and gravity would pull the arm down. Adding an I term or gravity feedforward fixes this.",
+      "distractor_notes": [
+        "Encoders work at any angle; the issue is pure P-control steady-state offset under constant load."
+      ]
+    },
+    {
+      "id": "ctl_19",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["pid", "tuning", "troubleshooting"],
+      "prompt": "Diagnose and Tune a Misbehaving Line-Following Differential Platform",
+      "scenario_context": "A differential-drive line follower uses an array of IR reflectance sensors to measure lateral offset from a black tape line and runs a PID steering loop at 10 Hz over a noisy unshielded sensor ribbon.",
+      "parts": [
+        "During fast runs, the platform snakes wildly across the line and misses sharp turns. Identify two likely causes.",
+        "When the D gain is increased to stop the snaking, the motors buzz and jitter violently. Explain why.",
+        "Propose three concrete fixes (hardware, signal processing, and control tuning)."
+      ],
+      "rubric_items": [
+        "Identifies slow 10 Hz sampling rate (stale error / phase lag) and excessive Kp or forward speed.",
+        "Explains that Derivative amplifies high-frequency IR sensor noise into violent motor chatter.",
+        "Proposes increasing control loop rate (e.g., 100+ Hz) and lowering base speed on turns.",
+        "Proposes filtering/averaging sensor readings (or D-term low-pass) and shielding/decoupling wiring."
+      ],
+      "model_solution": "1) Wild snaking: A 10 Hz loop updates only every 100 ms, which is far too slow at high forward speed (causing severe phase lag and overshoot), likely compounded by too high a Kp gain.\n2) Motor buzzing with higher D: The D term computes de/dt, so raw electrical noise on the unshielded IR ribbon gets differentiated and amplified into rapid high-frequency steering spikes.\n3) Fixes: (a) Increase loop frequency to 100-200 Hz; (b) filter/smooth the IR array reading or apply a low-pass filter on the D term (and shield/shorten sensor wires); (c) reduce forward base speed proportionally when lateral error is large."
+    },
+    {
+      "id": "ctl_20",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["closed-loop", "open-loop", "trajectory"],
+      "prompt": "Upgrade an Open-Loop Dead-Reckoning Cart to Closed-Loop Trajectory Control",
+      "scenario_context": "A warehouse cart currently drives forward by running its motors at 60% PWM for 4.0 seconds to reach a docking station 2 meters away. On fresh batteries it overshoots; on carpet or low batteries it stops 40 cm short.",
+      "parts": [
+        "Explain why open-loop timed PWM fails across battery levels and floor surfaces.",
+        "Describe how to upgrade to closed-loop PID with a trapezoidal velocity trajectory.",
+        "Explain how to handle integral windup if a human briefly blocks the cart."
+      ],
+      "rubric_items": [
+        "Explains battery voltage drop lowers motor speed and carpet increases rolling resistance/drag.",
+        "Adds quadrature wheel encoders (plus optional docking sensor) to measure actual distance/velocity.",
+        "Describes a trapezoidal trajectory (ramp up, cruise, ramp down) to avoid step-input wheel slip.",
+        "Explains anti-windup (clamping integral term or freezing integration while saturated/blocked)."
+      ],
+      "model_solution": "1) Why open-loop fails: Motor speed depends on supply voltage (which drops as batteries discharge) and external load/friction (carpet vs. smooth concrete). Without feedback, fixed PWM * time cannot compensate.\n2) Closed-loop trajectory: Add quadrature encoders to compute traveled distance and velocity. Generate a smooth trapezoidal velocity profile (accelerate -> cruise -> decelerate to 0 at 2.0 m) and use a PID loop to track the profile.\n3) Anti-windup: Clamp the integral accumulator to a safe maximum (and/or pause integration when PWM is saturated at 100% or a stall/obstacle is detected) so the cart does not lunge dangerously once unblocked."
+    }
+  ]
+}

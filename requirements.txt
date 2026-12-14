@@ -1,0 +1,3 @@
+# Runtime uses Python standard library only (tkinter, json, pathlib).
+# Packaging dependency (optional, for building standalone executables):
+pyinstaller>=6.0.0

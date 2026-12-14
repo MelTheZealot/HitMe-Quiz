@@ -1,0 +1,317 @@
+{
+  "pack_id": "09_multi_agent_systems",
+  "title": "09. Multi-Agent Systems & Coordination",
+  "description": "Benefits/challenges of teams, homogeneous vs heterogeneous, coupling levels, explicit vs stigmergic comms, kin recognition, centralized vs distributed, emergent behavior, and RTK GPS.",
+  "order": 9,
+  "questions": [
+    {
+      "id": "mas_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["multi-agent", "motivation"],
+      "prompt": "List five reasons to deploy a multi-agent team instead of a single large autonomous unit.",
+      "model_answer": "1) Tasks physically impossible for one unit (carrying a large beam from both ends); 2) Parallelism/speedup (mapping or harvesting faster); 3) Omnipresence (monitoring multiple locations simultaneously); 4) Lower cost using simpler mass-produced units; 5) Robustness through redundancy (if one fails, others continue).",
+      "key_concepts": ["impossible alone", "parallelism|speed", "omnipresence|multiple locations", "cost", "robustness|redundancy"],
+      "bullet_points": [
+        "Note the distinction: robustness = surviving partial failure; redundancy = having spare capacity/units."
+      ]
+    },
+    {
+      "id": "mas_02",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["challenges", "multi-agent"],
+      "prompt": "Which set of challenges is introduced specifically when scaling from 1 agent to a multi-agent team?",
+      "options": [
+        "Physical interference/collisions, compounded sensor/execution uncertainty, radio communication contention, conflicting world models, and higher maintenance cost",
+        "Elimination of all power requirements",
+        "Zero need for localization",
+        "Complete immunity to hardware failures"
+      ],
+      "correct_index": 0,
+      "explanation": "Adding agents creates spatial bottlenecks, RF channel congestion, consensus/state-agreement problems, and fleet maintenance overhead.",
+      "distractor_notes": [
+        "More units actually increase total fleet power and maintenance demands."
+      ]
+    },
+    {
+      "id": "mas_03",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["homogeneous", "heterogeneous"],
+      "prompt": "Distinguish between Homogeneous and Heterogeneous multi-agent teams in terms of form and function.",
+      "model_answer": "Homogeneous teams consist of agents with identical hardware (form) and capabilities/roles (function), simplifying manufacturing and swap-out redundancy. Heterogeneous teams vary in form (e.g., aerial scout drones + ground cargo carriers) and/or function (specialized software roles), enabling division of labor for complex missions.",
+      "key_concepts": ["homogeneous|identical", "heterogeneous|different", "form|hardware", "function|role", "division of labor"],
+      "bullet_points": [
+        "Identical hardware running different dynamic roles is homogeneous in form, heterogeneous in function."
+      ]
+    },
+    {
+      "id": "mas_04",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["coupling", "coordination"],
+      "prompt": "How do Mere Coexistence, Loosely Coupled, and Tightly Coupled coordination compare on performance vs. robustness?",
+      "options": [
+        "Tightly coupled teams achieve highest joint performance/precision but are fragile to latency or a single unit failing; mere coexistence and loosely coupled teams degrade more gracefully",
+        "Tightly coupled teams require zero communication",
+        "Mere coexistence always achieves the highest speed on cooperative lifting",
+        "Loosely coupled teams cannot share the same building"
+      ],
+      "correct_index": 0,
+      "explanation": "Carrying a rigid table together (tightly coupled) fails immediately if one agent drops out or lags; independent vacuuming zones (loosely coupled) tolerate dropouts smoothly.",
+      "distractor_notes": [
+        "Tightly coupled coordination demands high-rate sensing/communication."
+      ]
+    },
+    {
+      "id": "mas_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["communication", "stigmergy"],
+      "prompt": "Contrast Explicit communication (broadcast, P2P, pub/sub) with Implicit communication (Stigmergy), and give an example of stigmergy.",
+      "model_answer": "Explicit communication sends intentional messages directly over radio/network (broadcast to all, peer-to-peer 1-to-1, or topic-based publish/subscribe). Implicit communication (stigmergy) coordinates agents indirectly by sensing modifications made to the shared environment - such as ants laying pheromone trails, or floor units leaving clean/marked zones or physical beacons.",
+      "key_concepts": ["explicit|messages|broadcast|pub/sub", "implicit|stigmergy", "environment|modify", "pheromone|indirect"],
+      "bullet_points": [
+        "Stigmergy avoids RF contention and scales naturally to huge swarms."
+      ]
+    },
+    {
+      "id": "mas_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["kin recognition"],
+      "prompt": "Why is 'kin recognition' important in multi-agent teams, and what are the trade-offs of vision vs. audio vs. wireless methods?",
+      "options": [
+        "Kin recognition lets agents distinguish teammates from obstacles/strangers; vision works silently but struggles in dark/clutter, audio suffers echo/noise, and wireless IDs lack precise bearing without extra hardware",
+        "Kin recognition is only used to charge batteries",
+        "Wireless beacons always give millimeter 3D visual pose automatically",
+        "Vision works effortlessly through solid walls"
+      ],
+      "correct_index": 0,
+      "explanation": "Identifying teammates prevents treating allies as obstacles or failing to coordinate; each modality (visual markers, acoustic chirps, RF packets) has distinct range, line-of-sight, and localization trade-offs.",
+      "distractor_notes": [
+        "Standard Wi-Fi/BLE packets identify *who* is nearby, not *where* they are precisely."
+      ]
+    },
+    {
+      "id": "mas_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["centralized", "distributed"],
+      "prompt": "Compare Centralized vs. Distributed multi-agent control architectures.",
+      "model_answer": "Centralized control uses a single coordinator with a global view to compute globally optimal, conflict-free plans, but creates a communication bottleneck and Single Point of Failure (SPOF). Distributed control runs decisions locally on each agent, scaling well and surviving dropouts, at the cost of harder global coordination and suboptimal local choices.",
+      "key_concepts": ["centralized", "optimal|global", "bottleneck|single point of failure|spof", "distributed", "scalable|robust"],
+      "bullet_points": [
+        "Tree/graph hierarchies blend both: regional leaders coordinate local clusters."
+      ]
+    },
+    {
+      "id": "mas_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["emergent behavior", "inverse problem"],
+      "prompt": "In swarm/multi-agent design, what is the 'Inverse Problem' of emergent behavior?",
+      "options": [
+        "Designing simple local agent rules that reliably produce a desired global group behavior without unintended oscillations or deadlocks",
+        "Reversing motor polarity on a differential drive",
+        "Inverting a 2x2 rotation matrix",
+        "Converting distributed control back into a single central server"
+      ],
+      "correct_index": 0,
+      "explanation": "It is easy to observe emergent flocking or sorting from local rules (forward), but notoriously difficult to work backward from a desired global pattern to the exact local rules that guarantee it.",
+      "distractor_notes": [
+        "The inverse problem is a behavioral synthesis challenge, not linear algebra or wiring."
+      ]
+    },
+    {
+      "id": "mas_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["rtk gps", "precision"],
+      "prompt": "How does Real-Time Kinematic (RTK) GPS achieve centimeter-level precision compared to standard ~3-5 m GPS?",
+      "model_answer": "RTK GPS pairs a stationary local base station at a known surveyed position with mobile rovers. The base station measures atmospheric/clock errors and broadcasts real-time corrections, while the rover uses carrier-wave phase math (not just coarse code timing) to resolve position down to centimeters.",
+      "key_concepts": ["base station", "corrections", "carrier wave|phase", "centimeter"],
+      "bullet_points": [
+        "Essential for multi-drone outdoor formations, precision agriculture, and autonomous mowing."
+      ]
+    },
+    {
+      "id": "mas_10",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["communication", "pub-sub"],
+      "prompt": "Why is a Publish/Subscribe (pub/sub) pattern often preferred over hardcoded peer-to-peer IPs in growing multi-agent fleets?",
+      "options": [
+        "Publishers and subscribers are decoupled by named topics, making it easy to add, remove, or swap agents without rewriting peer address lists",
+        "Pub/sub eliminates the need for any network hardware",
+        "Pub/sub guarantees zero packet latency over satellite links",
+        "Pub/sub prevents more than two agents from talking"
+      ],
+      "correct_index": 0,
+      "explanation": "Topic-based pub/sub lets new sensors or agents join dynamically without hardcoding point-to-point IP addresses.",
+      "distractor_notes": [
+        "Pub/sub still runs over a network and cannot violate speed-of-light latency."
+      ]
+    },
+    {
+      "id": "mas_11",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["interference", "deadlock"],
+      "prompt": "Give two examples of physical interference in a multi-agent workspace and one simple distributed rule to resolve narrow-corridor deadlocks.",
+      "model_answer": "Examples include two carts blocking each other in a narrow aisle or active ultrasonic/IR sensors jamming each other's readings. A simple distributed rule to break corridor deadlocks is a 'right-hand rule' (always yield/pass on the right) or randomized backoff timers.",
+      "key_concepts": ["aisle|corridor|collision", "sensor jamming|cross-talk", "right-hand rule|yield|backoff"],
+      "bullet_points": [
+        "Symmetric rules without tie-breakers can cause synchronized 'hallway dancing' - asymmetry (right-hand rule or ID priority) breaks ties."
+      ]
+    },
+    {
+      "id": "mas_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["robustness", "redundancy"],
+      "prompt": "What is the subtle difference between Robustness and Redundancy in a multi-agent system?",
+      "options": [
+        "Redundancy means having duplicate/spare units or components; robustness means the overall system continues functioning gracefully despite faults or disturbances",
+        "Redundancy means zero spare units; robustness means maximum cost",
+        "They are exact synonyms with no distinction",
+        "Robustness only applies to centralized servers"
+      ],
+      "correct_index": 0,
+      "explanation": "Redundancy is one architectural tool (extra units/sensors) that helps achieve robustness (fault tolerance and graceful degradation).",
+      "distractor_notes": [
+        "Duplicate units without fault-handling logic still fail together."
+      ]
+    },
+    {
+      "id": "mas_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["hierarchies", "tree"],
+      "prompt": "Why do large fleets often use tree or graph command hierarchies instead of pure flat centralized or pure flat distributed control?",
+      "model_answer": "Hierarchies partition a large fleet into manageable local clusters with sub-leaders. This avoids overloading a single central bottleneck while still providing stronger local coordination and conflict resolution than a completely flat swarm.",
+      "key_concepts": ["clusters|sub-leaders", "bottleneck", "coordination", "scale"],
+      "bullet_points": [
+        "Balances global efficiency with local fault isolation."
+      ]
+    },
+    {
+      "id": "mas_14",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["uncertainty", "multi-agent"],
+      "prompt": "Why does 'compounded uncertainty' become a serious issue when two agents hand off a physical object or merge maps?",
+      "options": [
+        "Each agent has its own pose and sensor error, so relative alignment error is the sum of both agents' uncertainties",
+        "Two agents' errors always cancel out to exact zero",
+        "Compounded uncertainty only affects stationary printers",
+        "Adding a second agent halves the speed of light"
+      ],
+      "correct_index": 0,
+      "explanation": "If Agent A is off by +/- 5 cm and Agent B is off by +/- 5 cm, their relative handoff error can reach 10 cm unless they measure each other directly.",
+      "distractor_notes": [
+        "Independent errors add in variance/worst-case bounds rather than canceling."
+      ]
+    },
+    {
+      "id": "mas_15",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["division of labor"],
+      "prompt": "How does dynamic role assignment improve a homogeneous team during a search-and-rescue mission?",
+      "model_answer": "Even if all units have identical hardware, they can dynamically switch roles (e.g., explorer, comms relay, victim monitor) based on battery level, signal strength, or local discoveries, preventing single-role bottlenecks.",
+      "key_concepts": ["dynamic|switch roles", "explorer|relay", "battery|signal", "homogeneous"],
+      "bullet_points": [
+        "If the comms-relay unit's battery drops, another unit can take over the relay role."
+      ]
+    },
+    {
+      "id": "mas_16",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["communication", "contention"],
+      "prompt": "What happens when 50 autonomous units all broadcast high-rate raw video or telemetry on the same Wi-Fi channel?",
+      "options": [
+        "RF channel contention, packet collisions, rising latency, and dropped messages",
+        "Bandwidth multiplies by 50x automatically",
+        "Every unit's battery charges wirelessly from the Wi-Fi signals",
+        "Video resolution doubles automatically"
+      ],
+      "correct_index": 0,
+      "explanation": "Shared wireless spectrum has finite airtime; excessive broadcasts cause CSMA/CA backoff delays and packet loss.",
+      "distractor_notes": [
+        "Process data locally at the edge and send compact summaries/events instead of raw streams."
+      ]
+    },
+    {
+      "id": "mas_17",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["world models", "agreement"],
+      "prompt": "What causes 'conflicting world models' in a distributed multi-agent team, and how can timestamped/consensus updates help?",
+      "model_answer": "Different agents observe different parts of a changing environment at different times with noisy sensors, leading one agent to believe a door is open while another sees it closed. Sharing timestamped observations with confidence weights (or electing a local authority) helps converge on a consistent world model.",
+      "key_concepts": ["different observations|partial view", "changing environment", "timestamp|confidence", "consensus|converge"],
+      "bullet_points": [
+        "Without agreement, two agents may repeatedly undo each other's tasks."
+      ]
+    },
+    {
+      "id": "mas_18",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["stigmergy"],
+      "prompt": "Which of the following is an example of Stigmergy in an engineered multi-agent system?",
+      "options": [
+        "Foraging carts dropping temporary RFID/UV markers on the floor to guide teammates to newly found supply piles",
+        "Two carts sending JSON over HTTP to a cloud server",
+        "A central server assigning exact paths via SQL",
+        "An operator driving one cart with a joystick"
+      ],
+      "correct_index": 0,
+      "explanation": "Modifying the physical environment (leaving markers/traces) so other agents sense and react to the change is classic stigmergy.",
+      "distractor_notes": [
+        "HTTP/JSON to a server is explicit network communication."
+      ]
+    },
+    {
+      "id": "mas_19",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["multi-agent", "heterogeneous", "coordination"],
+      "prompt": "Design a Heterogeneous Multi-Agent Search-and-Relay System",
+      "scenario_context": "A disaster response team needs to search a large collapsed warehouse where radio signals do not penetrate deep inside. They have fast aerial quadrotors (short battery, agile, blocked by tight debris) and slow tracked ground units (long battery, high payload).",
+      "parts": [
+        "Assign roles using division of labor (heterogeneous form & function).",
+        "Choose centralized vs. distributed control and explain how to maintain comms deep inside.",
+        "Explain how kin recognition and ultrasonic/IR sensor interference should be handled."
+      ],
+      "rubric_items": [
+        "Assigns aerial drones to rapid high-level mapping/scouting and ground units to debris traversal, heavy sensors, and comms relaying.",
+        "Selects distributed/hybrid control (centralized command fails when radio drops deep inside).",
+        "Uses some ground/aerial units dynamically as mobile wireless relay nodes.",
+        "Addresses kin recognition (visual fiducials/LEDs + RF IDs) and active sensor cross-talk mitigation (time-slotted sonar or optical ToF)."
+      ],
+      "model_solution": "1) Division of labor: Drones scout open upper spaces and map collapse boundaries quickly; tracked ground units enter tight rubble, carry thermal/CO2/heavy payloads, and stay deployed for hours.\n2) Control & Comms: Use distributed/hierarchical control so units act autonomously when out of base-station range. Assign idle/edge units as dynamic mesh/relay hops to bridge telemetry back out.\n3) Kin recognition & interference: Put high-contrast visual tags/IR LEDs plus unique RF IDs on units so teammates are not misclassified as obstacles, and stagger active ultrasonic pings (or use ToF) to avoid cross-talk."
+    },
+    {
+      "id": "mas_20",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["rtk gps", "centralized", "outdoor"],
+      "prompt": "Coordinate a Fleet of 10 Outdoor Autonomous Lawn Mowers",
+      "scenario_context": "A groundskeeping company wants 10 identical mowers to cut a large sports complex simultaneously without overlapping paths or colliding, using centimeter-accurate positioning.",
+      "parts": [
+        "Explain why standard GPS is insufficient and how RTK GPS solves it.",
+        "Compare centralized zone assignment vs. distributed stigmergic mowing if one mower breaks down.",
+        "Identify one safety/kin-recognition measure for overlapping boundaries."
+      ],
+      "rubric_items": [
+        "Standard GPS (~3-5 m error) causes missed strips and collisions; RTK GPS uses a local base station + carrier phase for cm accuracy.",
+        "Centralized assignment partitions zones cleanly; distributed/re-auctioning lets remaining 9 mowers absorb the failed mower's zone.",
+        "Includes local bump/lidar/ultrasonic safety stops + RF/visual teammate awareness at zone borders."
+      ],
+      "model_solution": "1) Positioning: Standard GPS has 3-5 m drift, leaving uncut strips or crashing mowers together. Installing one RTK base station on the clubhouse roof gives all 10 rovers centimeter-level precision.\n2) Coordination: A central scheduler (or distributed auction) assigns non-overlapping zones (loosely coupled). If one mower stalls, the remaining 9 re-partition its unfinished zone for robustness.\n3) Border safety: Keep local reactive lidar/bump stops active regardless of GPS, and share periodic heartbeat poses over RF so mowers yield cleanly at shared boundaries."
+    }
+  ]
+}

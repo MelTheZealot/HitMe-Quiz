@@ -1,0 +1,321 @@
+{
+  "pack_id": "08_machine_vision",
+  "title": "08. Machine Vision & Image Processing",
+  "description": "Vision pipeline, colour spaces, lighting/AWB pitfalls, background subtraction, Sobel vs Laplacian, blobs, optical flow, stereo/IR projection, and Haar cascades.",
+  "order": 8,
+  "questions": [
+    {
+      "id": "vis_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["machine vision", "computer vision"],
+      "prompt": "Distinguish between Computer Vision and Machine Vision, and explain the resolution vs. throughput trade-off.",
+      "model_answer": "Computer vision focuses broadly on extracting high-level understanding from images (often offline or on powerful hardware), whereas machine vision emphasizes real-time, deterministic, action-oriented visual inspection and control on embedded hardware. Higher resolution gives finer detail but quadratically increases pixel count, memory, and latency, reducing frame throughput.",
+      "key_concepts": ["computer vision|understanding", "machine vision|real-time|action|control", "resolution", "throughput|quadratic|latency"],
+      "bullet_points": [
+        "Doubling width and height quadruples pixel processing load.",
+        "Downsampling early in the pipeline is one of the fastest ways to boost FPS."
+      ]
+    },
+    {
+      "id": "vis_02",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["color spaces", "ir"],
+      "prompt": "Why might an agricultural inspection system capture a single-channel Red or Near-Infrared (NIR) image instead of full 24-bit RGB?",
+      "options": [
+        "It cuts memory/bandwidth by 3x and directly highlights chlorophyll absorption/plant health, which is invisible in standard RGB",
+        "RGB cameras cannot detect green objects",
+        "Single-channel images have higher resolution than RGB sensors",
+        "NIR light travels through solid concrete"
+      ],
+      "correct_index": 0,
+      "explanation": "Healthy vegetation strongly reflects NIR while absorbing red light (NDVI), and using 1 channel instead of 3 cuts data size and processing time to one-third.",
+      "distractor_notes": [
+        "RGB cameras do detect green, just with 3x the data and without NIR spectrum."
+      ]
+    },
+    {
+      "id": "vis_03",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["challenges", "lighting", "awb"],
+      "prompt": "List five reasons why real-world machine vision is hard, specifically explaining why Auto White Balance (AWB) and shadows break color-thresholding pipelines.",
+      "model_answer": "Vision is hard due to high memory/throughput demands, lighting shifts, shadows, color constancy failures, focus blur, resizing/rotation aliasing, and intra-class shape variation. AWB dynamically shifts RGB channel gains as scene colors change, turning a known target color into a moving target; shadows alter brightness and hue simultaneously.",
+      "key_concepts": ["lighting|shadows", "auto white balance|awb", "moving target|color", "resizing|rotation|focus", "intra-class|variation"],
+      "bullet_points": [
+        "Lock camera exposure and white balance manually in controlled setups.",
+        "Use HSV/Lab color spaces or normalized chromaticity to reduce sensitivity to brightness/shadows."
+      ]
+    },
+    {
+      "id": "vis_04",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["pipeline"],
+      "prompt": "What is the standard end-to-end order of stages in a classic machine vision pipeline?",
+      "options": [
+        "Capture -> Buffering -> Preprocessing -> Feature Extraction -> Modeling / Classification",
+        "Classification -> Buffering -> Capture -> Preprocessing",
+        "Feature Extraction -> Capture -> Thresholding -> Buffering",
+        "Preprocessing -> Capture -> Modeling -> Buffering"
+      ],
+      "correct_index": 0,
+      "explanation": "Frames are captured into a buffer, preprocessed (resize, color reduction, blur, gamma, threshold, unwarp), distilled into features (edges, blobs, histograms), and fed to models/classifiers.",
+      "distractor_notes": [
+        "You must capture and preprocess frames before extracting features or classifying."
+      ]
+    },
+    {
+      "id": "vis_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["preprocessing", "convolution"],
+      "prompt": "Name four common preprocessing operations and explain why Gaussian blur is often applied BEFORE edge detection or thresholding.",
+      "model_answer": "Common preprocessing steps include resizing, color-space reduction, convolution/Gaussian blur, gamma correction, thresholding, and coordinate unwarping (fisheye correction). Gaussian blur smooths out high-frequency pixel noise so edge detectors and thresholders do not trigger thousands of false speckling edges.",
+      "key_concepts": ["resize|color reduction", "blur|convolution", "threshold|gamma|unwarp", "noise", "false edges"],
+      "bullet_points": [
+        "Coordinate unwarping removes lens barrel/fisheye distortion before metric measurement."
+      ]
+    },
+    {
+      "id": "vis_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["background subtraction"],
+      "prompt": "What is a major pitfall of adaptive background subtraction when tracking a person or vehicle that stops moving for several minutes?",
+      "options": [
+        "The stationary target gradually gets absorbed into the updated background model and disappears from the foreground mask",
+        "The camera physically freezes and stops capturing frames",
+        "Background subtraction converts RGB into audio",
+        "The stationary target doubles in pixel size every second"
+      ],
+      "correct_index": 0,
+      "explanation": "Rolling-average background models assume anything static is background, so a parked car or resting person fades into the background until they move again (leaving a 'ghost' hole).",
+      "distractor_notes": [
+        "Static background subtraction also breaks immediately if the camera moves or a cloud changes room lighting."
+      ]
+    },
+    {
+      "id": "vis_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["edge detection", "sobel", "laplacian"],
+      "prompt": "Compare Sobel vs. Laplacian edge detection filters.",
+      "model_answer": "Sobel uses separate horizontal and vertical first-order derivative kernels to find directional intensity gradients; it is fast and directional, but weaker on diagonal edges unless combined. Laplacian uses a second-order derivative kernel that detects intensity changes isotropically (multi-directional) in one pass, though it is more sensitive to pixel noise.",
+      "key_concepts": ["sobel", "first-order|horizontal|vertical", "diagonal", "laplacian", "second-order|multi-directional|noise"],
+      "bullet_points": [
+        "Edges correspond to sudden local intensity gradients.",
+        "Always smooth (Gaussian) before applying Laplacian."
+      ]
+    },
+    {
+      "id": "vis_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["blobs", "tracking", "convex hull"],
+      "prompt": "In blob tracking across video frames, how does the 'previous location heuristic' help, and what is a Convex Hull used for?",
+      "options": [
+        "Assuming an object moves only a small distance between frames narrows the search window and helps preserve identity; a convex hull wraps a tight convex polygon around a segmented blob for clean shape/area isolation",
+        "Previous location heuristic predicts next year's weather; convex hull blurs the entire frame",
+        "Both are methods for adjusting camera aperture",
+        "Convex hull removes all foreground objects from the image"
+      ],
+      "correct_index": 0,
+      "explanation": "Searching near a blob's previous centroid speeds up tracking and disambiguates multiple blobs (unless occlusion causes them to merge); convex hulls bridge small concavities/gaps in segmented masks.",
+      "distractor_notes": [
+        "Occlusion still requires velocity prediction or appearance matching when blobs overlap."
+      ]
+    },
+    {
+      "id": "vis_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["optical flow", "motion"],
+      "prompt": "What is Optical Flow, and name two real-world devices that rely on it.",
+      "model_answer": "Optical flow computes a 2D vector field of apparent pixel/intensity motion between consecutive frames, revealing the trend and direction of motion. Real-world examples include optical computer mice (tracking surface texture shift) and aerial drones (holding hover position over ground).",
+      "key_concepts": ["vector field|motion", "consecutive frames|intensity change", "optical mouse", "drone|hover"],
+      "bullet_points": [
+        "Unlike full object recognition, optical flow works on arbitrary textures at high speed."
+      ]
+    },
+    {
+      "id": "vis_10",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["stereo", "kinect", "wii"],
+      "prompt": "How did the original Microsoft Kinect and the Nintendo Wii Remote use infrared (IR) differently for 3D/spatial tracking?",
+      "options": [
+        "Kinect projects a structured IR dot pattern onto the scene and triangulates depth with an IR camera; the Wii Remote tracks stationary IR LED beacons on the TV sensor bar",
+        "Both used ultrasonic sonar transducers",
+        "Kinect tracked Wi-Fi packets; the Wii Remote used a 64-MP RGB camera",
+        "Both required users to wear GPS backpacks indoors"
+      ],
+      "correct_index": 0,
+      "explanation": "Structured-light stereo (Kinect) solves the stereo correspondence problem on textureless walls by projecting known IR speckles. The Wii Remote puts the IR camera in the hand and tracks two fixed IR LED beacons for fast 2D/roll triangulation.",
+      "distractor_notes": [
+        "Both are optical IR systems, not sonar or GPS."
+      ]
+    },
+    {
+      "id": "vis_11",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["detection", "recognition"],
+      "prompt": "Distinguish between Object Detection and Object Recognition, and between Face Detection, Expression Analysis, and Face Recognition.",
+      "model_answer": "Object detection locates *where* an object (or class like 'person') is in an image (bounding box/presence), whereas object recognition identifies *which specific* class or identity it is. Similarly, face detection finds any face region, expression analysis classifies emotion/muscle state, and face recognition identifies *whose* face it is.",
+      "key_concepts": ["detection|where|presence", "recognition|identity|what|who", "expression|emotion"],
+      "bullet_points": [
+        "Detection is usually a fast first stage before expensive recognition."
+      ]
+    },
+    {
+      "id": "vis_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["haar", "histograms"],
+      "prompt": "Why were Haar Cascades historically popular for real-time face detection on modest CPUs?",
+      "options": [
+        "They evaluate simple rectangular contrast features using an integral image in constant time and reject non-faces early in a fast cascade",
+        "They train a 100-billion-parameter transformer on every frame",
+        "They require depth lasers to work",
+        "They only examine the center 1 pixel of an image"
+      ],
+      "correct_index": 0,
+      "explanation": "Integral images let Haar-like rectangular sums compute in O(1), and the cascaded classifier rejects 99% of empty background patches in the first few cheap stages.",
+      "distractor_notes": [
+        "Haar cascades are lightweight classical features, not deep transformers or depth sensors."
+      ]
+    },
+    {
+      "id": "vis_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["model-based", "3d"],
+      "prompt": "Compare 3D wireframe model-based vision vs. multi-view 2D feature matching.",
+      "model_answer": "3D wireframe matching projects a full 3D geometric model into 2D at candidate poses to match edges/contours (accurate 6-DOF pose, computationally heavy and brittle to occlusion). Multi-view 2D matching stores several representative 2D views/keypoints of an object from different angles and matches local features (faster and more tolerant of partial occlusion).",
+      "key_concepts": ["3d wireframe|projection", "6-dof|heavy", "multi-view 2d", "keypoints|faster|occlusion"],
+      "bullet_points": [
+        "Multi-view 2D avoids reconstructing full 3D geometry at runtime."
+      ]
+    },
+    {
+      "id": "vis_14",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["motion vision", "parallax"],
+      "prompt": "How can a single moving camera estimate relative depth of objects without a second stereo camera?",
+      "options": [
+        "Using motion parallax: nearby objects shift more pixels across consecutive frames than distant objects for a known camera translation",
+        "By increasing gamma correction to 10.0",
+        "By turning off buffering",
+        "By using a single 1x1 pixel sensor"
+      ],
+      "correct_index": 0,
+      "explanation": "Motion parallax (structure from motion) creates a baseline between frames separated in time rather than two cameras separated in space.",
+      "distractor_notes": [
+        "Gamma only adjusts brightness curves, not depth."
+      ]
+    },
+    {
+      "id": "vis_15",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["segmentation", "region growing"],
+      "prompt": "Explain how Region Growing / Splitting image segmentation works and one common failure case.",
+      "model_answer": "Region growing starts from seed pixels and iteratively merges neighboring pixels that meet a similarity criterion (color/intensity). Region splitting recursively divides heterogeneous regions into quadrants until each is uniform. Both fail when gradual lighting gradients cause regions to bleed across weak boundaries or shatter one object into many pieces.",
+      "key_concepts": ["seed|merge|similar", "split|heterogeneous", "lighting gradient|bleed|over-segment"],
+      "bullet_points": [
+        "Often combined as split-and-merge segmentation."
+      ]
+    },
+    {
+      "id": "vis_16",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["histograms"],
+      "prompt": "What does an image intensity or color histogram represent, and what is it commonly used for?",
+      "options": [
+        "The frequency distribution of pixel brightness or color values, used for exposure checking, automatic thresholding (e.g., Otsu), and appearance matching",
+        "The physical weight of the camera lens",
+        "A 3D CAD mesh of the room",
+        "The I2C address table of the sensor"
+      ],
+      "correct_index": 0,
+      "explanation": "Histograms discard spatial layout to summarize global intensity/color distributions, enabling quick contrast stretching, bimodal thresholding, and coarse object matching.",
+      "distractor_notes": [
+        "Histograms are statistical pixel distributions, not 3D geometry or bus addresses."
+      ]
+    },
+    {
+      "id": "vis_17",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["pose estimation", "rig"],
+      "prompt": "What is human/object Pose Estimation in machine vision, and how does a skeleton/rig representation help?",
+      "model_answer": "Pose estimation infers the spatial configuration of articulated parts (such as head, shoulders, elbows, wrists). Fitting a kinematic skeleton/rig constrains joint lengths and angles, filtering out impossible detections and enabling gesture or action recognition.",
+      "key_concepts": ["articulated|keypoints|joints", "skeleton|rig", "constraints", "gesture|action"],
+      "bullet_points": [
+        "Enforcing limb-length and joint-angle constraints stabilizes tracking under brief occlusion."
+      ]
+    },
+    {
+      "id": "vis_18",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["stereo", "baseline"],
+      "prompt": "In passive stereo vision triangulation, what happens if the baseline (distance between the two cameras) is very small vs. very wide?",
+      "options": [
+        "A wider baseline improves depth accuracy at long range but increases occlusion/blind spots at close range; a narrow baseline works closer up with lower far-range precision",
+        "Baseline distance has zero effect on depth precision",
+        "A zero baseline gives infinite depth accuracy",
+        "A wider baseline eliminates the need for camera calibration"
+      ],
+      "correct_index": 0,
+      "explanation": "Depth error scales inversely with baseline B (Z = f*B / disparity), so wider B gives better long-range resolution at the cost of a larger minimum stereo overlap distance.",
+      "distractor_notes": [
+        "Both cameras still require intrinsic and extrinsic calibration."
+      ]
+    },
+    {
+      "id": "vis_19",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["vision pipeline", "color", "troubleshooting"],
+      "prompt": "Diagnose a Color-Blob Sorting Conveyor Vision Failure",
+      "scenario_context": "A sorting station uses an overhead webcam to detect red and blue parts on a gray conveyor belt via fixed RGB thresholds. It works in the morning, but fails in the afternoon when sunlight hits one side of the belt, and drops frames when switched from 640x480 to 4K.",
+      "parts": [
+        "Explain why afternoon sunlight and Auto White Balance break fixed RGB thresholding.",
+        "Explain why switching to 4K dropped frame rate and how to fix throughput.",
+        "Redesign the pipeline (camera settings, color space, preprocessing, and feature extraction)."
+      ],
+      "rubric_items": [
+        "Explains sunlight shifts intensity/shadows and AWB shifts RGB channel ratios.",
+        "Explains 4K has ~27x more pixels than 640x480, saturating CPU/USB bandwidth.",
+        "Recommends locking manual exposure/white balance and adding a diffused shroud/ring light.",
+        "Recommends converting to HSV/Lab (separating hue from brightness), Gaussian blur, morphological cleanup/blob extraction, and downsampling."
+      ],
+      "model_solution": "1) Afternoon failure: Direct sunlight creates harsh brightness/shadows (shifting R, G, B values together), and Auto White Balance shifts color gains dynamically. Fixed RGB boxes fail under both.\n2) 4K frame drop: 3840x2160 has >8.2 million pixels vs. ~307k at 640x480 (~27x more data), overwhelming USB transfer and per-pixel processing.\n3) Redesign: Keep resolution at 640x480 (or crop to ROI), add a shroud + constant diffused LED light, lock exposure and white balance manually, convert to HSV (thresholding Hue with wide Value tolerance), apply Gaussian blur + morphological open/close, and extract blobs with area filtering."
+    },
+    {
+      "id": "vis_20",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["background subtraction", "occlusion", "tracking"],
+      "prompt": "Fix a Security Camera Intruder Tracker Using Background Subtraction",
+      "scenario_context": "A hallway monitor uses adaptive background subtraction + blob tracking to count people walking past. When a person stops to tie their shoe for 2 minutes, they vanish from the tracker; when two people cross paths, their IDs swap.",
+      "parts": [
+        "Explain why the stationary person vanished and how to prevent it.",
+        "Explain why crossing paths caused ID swaps and how to improve blob tracking.",
+        "Identify one lighting/shadow artifact that causes false blobs in hallways."
+      ],
+      "rubric_items": [
+        "Explains adaptive background model absorbs stationary foreground objects over time.",
+        "Proposes freezing background updates inside active foreground masks or pairing with a person/Haar/HOG detector.",
+        "Explains merged blobs during occlusion confuse centroid-only nearest-neighbor matching.",
+        "Proposes velocity/Kalman prediction + appearance/color histograms to re-identify after occlusion, and shadow removal (chromaticity/HSV)."
+      ],
+      "model_solution": "1) Vanishing person: Adaptive background subtraction blends static pixels into the background model. Fix this by pausing background updates inside regions currently classified as foreground, or running an object detector (HOG/CNN/Haar) that does not require motion.\n2) ID swaps: When two people overlap, they merge into one blob and centroid proximity alone fails on split. Track each person's velocity vector (Kalman filter) and color histogram so IDs persist through brief occlusion.\n3) Hallway artifact: Cast shadows on the floor change brightness without changing chromaticity, creating elongated false blobs; filter shadows in HSV/normalized RGB."
+    }
+  ]
+}

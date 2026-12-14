@@ -1,0 +1,296 @@
+{
+  "pack_id": "10_automation_and_scenarios",
+  "title": "10. Automation, IoT & Applied Scenarios",
+  "description": "IoT/automation architectures, wireless protocols (Matter/Thread/Zigbee/LoRa), Inverse Square Law, sleep/power, edge vs cloud, DIY/PLC tips, and applied exam scenarios.",
+  "order": 10,
+  "questions": [
+    {
+      "id": "aut_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["architecture", "iot"],
+      "prompt": "List the four main architectural tiers in a connected automation/IoT system and explain how a new device is typically onboarded.",
+      "model_answer": "The four tiers are: (1) End devices (sensors/actuators), (2) Edge nodes/gateways (local bridging/processing), (3) Controllers (PLCs, local hubs/servers, or cloud), and (4) User Interfaces (dashboards/apps). Onboarding typically puts the device in pairing mode or creates a temporary Wi-Fi hotspot (captive portal) or BLE handshake to exchange network credentials and register its MAC/UUID/IP.",
+      "key_concepts": ["end devices", "edge|gateway", "controllers|plc|server|cloud", "ui|interface", "pairing|hotspot|onboarding"],
+      "bullet_points": [
+        "Unique identifiers: MAC (hardware), IP (network routing), UUID (logical device/service ID)."
+      ]
+    },
+    {
+      "id": "aut_02",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["wireless", "matter", "ieee 802.15.4"],
+      "prompt": "How do IEEE 802.15.4, Thread/Zigbee, and Matter relate to each other in modern smart-home automation?",
+      "options": [
+        "IEEE 802.15.4 is the low-power radio physical/MAC layer used by Zigbee and Thread; Matter is an application-layer interoperability standard running over IP (Wi-Fi, Ethernet, Thread) so different brands work together",
+        "Matter is a 24 GHz radar sensor for counting people",
+        "Thread replaces TCP/IP with analog AM radio",
+        "Zigbee and Wi-Fi are identical protocols at 100 Mbps"
+      ],
+      "correct_index": 0,
+      "explanation": "802.15.4 provides low-power mesh radio; Thread adds IPv6 networking on top; Matter sits at the application layer so Apple, Google, Amazon, and local hubs speak one unified language.",
+      "distractor_notes": [
+        "Matter runs over IP networks (Wi-Fi/Thread/Ethernet), not radar or AM radio."
+      ]
+    },
+    {
+      "id": "aut_03",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["wireless", "lora", "wifi", "zigbee"],
+      "prompt": "Compare Wi-Fi, Bluetooth/BLE, Zigbee/Thread, Z-Wave, and LoRa across bandwidth, range, and power.",
+      "model_answer": "Wi-Fi offers high bandwidth (Mbps+) and IP convenience at high power draw and moderate range. BLE offers low power and smartphone compatibility for short range. Zigbee/Thread (2.4 GHz) and Z-Wave (sub-GHz) offer low-power, low-bandwidth mesh networking for smart buildings. LoRa offers multi-kilometer range at ultra-low power and tiny bitrates (bytes/sec).",
+      "key_concepts": ["wifi|high bandwidth|high power", "ble|short range|low power", "zigbee|thread|mesh", "z-wave|sub-ghz", "lora|long range|low bitrate"],
+      "bullet_points": [
+        "Sub-GHz (Z-Wave, LoRa) penetrates walls better than 2.4 GHz."
+      ]
+    },
+    {
+      "id": "aut_04",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["inverse square law", "mesh"],
+      "prompt": "Using the Inverse Square Law (I proportional to 1 / r^2), why does a multi-hop wireless mesh beat simply cranking up transmit power to reach 4x farther?",
+      "options": [
+        "Reaching 4x distance directly requires 16x more transmit power (draining batteries and causing interference), whereas short mesh hops keep transmit power low and route around obstacles",
+        "Mesh hops travel faster than the speed of light",
+        "Boosting transmit power 16x saves battery life",
+        "The Inverse Square Law only applies to underwater sonar"
+      ],
+      "correct_index": 0,
+      "explanation": "Signal intensity drops with r^2 (4x distance = 1/16 intensity). Splitting a link into shorter mesh hops drastically slashes required RF power, though battery-powered end nodes usually act as sleepy leaves rather than always-on routers.",
+      "distractor_notes": [
+        "Higher transmit power drains batteries much faster and violates regulatory RF limits."
+      ]
+    },
+    {
+      "id": "aut_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["power", "sleep", "quiescent"],
+      "prompt": "Explain quiescent current, deep-sleep wake triggers (timers, RTC, interrupts), and the latency vs. battery-life trade-off in battery-powered IoT sensors.",
+      "model_answer": "Quiescent current is the tiny baseline current drawn by regulators and sleeping chips while idle; minimizing it is critical for multi-year battery life. Devices stay in deep sleep until woken by an internal timer, Real-Time Clock (RTC) schedule, or external hardware interrupt (e.g., door reed switch). Longer sleep intervals save battery but increase command/event latency.",
+      "key_concepts": ["quiescent current|idle", "deep sleep", "timer|rtc|interrupt", "latency", "battery life"],
+      "bullet_points": [
+        "A linear regulator with 5 mA quiescent current will drain a coin cell in days even if the MCU sleeps at 10 uA."
+      ]
+    },
+    {
+      "id": "aut_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["tcp", "udp", "messaging"],
+      "prompt": "When should an automation or telemetry system prefer UDP over TCP (or vice versa)?",
+      "options": [
+        "Use TCP when reliable ordered delivery matters (config updates, state commands, MQTT); use UDP when minimal latency matters more than an occasional dropped packet (live sensor streams, discovery broadcasts)",
+        "Use UDP for firmware updates because dropped bytes do not matter",
+        "Use TCP for zero-overhead multicast discovery",
+        "TCP and UDP have identical handshake overhead"
+      ],
+      "correct_index": 0,
+      "explanation": "TCP guarantees ordered, acknowledged delivery via handshakes and retransmissions (adding latency on lossy links). UDP is connectionless and fast with no retransmission stalls.",
+      "distractor_notes": [
+        "Firmware updates require 100% integrity (TCP or checksummed retransmission)."
+      ]
+    },
+    {
+      "id": "aut_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["edge", "cloud", "privacy"],
+      "prompt": "Compare Edge (local) computing vs. Cloud computing for home/industrial automation across offline resilience, latency, and privacy.",
+      "model_answer": "Edge/local controllers keep lights, locks, and safety rules working when the internet goes down, respond in milliseconds locally, and keep raw camera/sensor data inside the local network. Cloud servers simplify remote access and heavy analytics, but introduce internet latency, outage vulnerability, and potential provider data access unless end-to-end encrypted.",
+      "key_concepts": ["offline|internet down", "latency|milliseconds", "privacy|local", "cloud|remote", "encryption"],
+      "bullet_points": [
+        "Transport encryption (TLS) protects data in transit, but the cloud provider can still read unencrypted server-side payloads unless E2EE is used."
+      ]
+    },
+    {
+      "id": "aut_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["serialization", "json", "binary"],
+      "prompt": "What is the main trade-off between JSON and compact binary serialization (like Protobuf/CBOR) on constrained wireless nodes?",
+      "options": [
+        "JSON is human-readable and easy to debug/extend, whereas binary formats have far smaller payloads, faster parsing, and lower radio airtime/battery cost",
+        "JSON cannot represent numbers or booleans",
+        "Binary serialization requires an internet connection",
+        "JSON payloads are always smaller than binary payloads"
+      ],
+      "correct_index": 0,
+      "explanation": "JSON's text keys bloat packet size (critical on LoRa or BLE), while binary encodings pack data tightly at the cost of needing a shared schema to decode.",
+      "distractor_notes": [
+        "JSON supports strings, numbers, booleans, arrays, and objects."
+      ]
+    },
+    {
+      "id": "aut_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["diy", "embedded", "safety"],
+      "prompt": "List five practical engineering best practices when building custom DIY embedded automation hardware.",
+      "model_answer": "1) Design safe power and isolated AC-to-DC conversion from day one (fuses, certified modules, enclosure creepage); 2) Include debug feedback (status LEDs, serial/RTT logs); 3) Add a hardware watchdog timer (WDT) to recover from firmware hangs; 4) Support wireless OTA updates and a physical factory-reset button; 5) Use multi-band dev boards (like ESP32-C6 supporting Wi-Fi 6, BLE, Zigbee/Thread) for flexibility.",
+      "key_concepts": ["power|ac-to-dc|safety", "debug|logging|led", "watchdog", "ota|reprogram", "factory reset"],
+      "bullet_points": [
+        "Never leave mains AC traces exposed or un-fused on a prototype."
+      ]
+    },
+    {
+      "id": "aut_10",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["plc", "industrial"],
+      "prompt": "How do Industrial Automation systems (PLCs + pneumatics) differ from typical consumer Home Automation hubs?",
+      "options": [
+        "Industrial PLCs emphasize deterministic real-time scan cycles, ruggedized 24 V I/O, high-force pneumatics/hydraulics, and decades of uptime, whereas home automation prioritizes low cost, wireless mesh, and consumer UIs",
+        "Home automation uses 480 V 3-phase PLCs in every light switch",
+        "Industrial PLCs cannot read digital limit switches",
+        "Pneumatics are only used in Wi-Fi routers"
+      ],
+      "correct_index": 0,
+      "explanation": "PLCs run deterministic ladder/structured-text loops on electrically noisy factory floors with rugged 24 V industrial sensors and pneumatic actuators.",
+      "distractor_notes": [
+        "Home automation runs mostly on low-voltage DC/USB or smart relays over Wi-Fi/Zigbee/Thread."
+      ]
+    },
+    {
+      "id": "aut_11",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["messaging", "persistence"],
+      "prompt": "Distinguish between Event Streams, Telemetry, and State Persistence in an automation hub.",
+      "model_answer": "Event streams represent discrete instantaneous occurrences ('button_pressed', 'door_opened'). Telemetry is periodic time-series measurements ('temp = 22.4 C every 60 s'). State persistence stores the latest known state of each device (e.g., light=ON, target=21 C) so controllers and UIs survive reboots cleanly.",
+      "key_concepts": ["event|discrete", "telemetry|periodic|time-series", "state persistence|reboot"],
+      "bullet_points": [
+        "Automation rules use both if-then event triggers and cron/sunrise-sunset time schedules."
+      ]
+    },
+    {
+      "id": "aut_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["gcode", "3d printing"],
+      "prompt": "In G-code motion control, what is the difference between G90 (Absolute) and G91 (Relative) positioning, and what causes dual Z-axis lead-screw desync?",
+      "options": [
+        "G90 interprets coordinates relative to the machine origin (0,0,0), while G91 moves by an offset from the current position; dual Z-screws desync when one stepper loses power/misses steps or drifts independently when disabled",
+        "G90 turns off the motors; G91 heats the bed",
+        "Dual Z-screws desync because G90 rotates clockwise only",
+        "G91 forces all axes to home to limit switches"
+      ],
+      "correct_index": 0,
+      "explanation": "Mixing up G90/G91 can crash a toolhead into the frame; independent dual Z steppers can sag unequally when motors disable unless synced via mechanical belt, dual endstops, or probe tramming.",
+      "distractor_notes": [
+        "G90/G91 strictly control coordinate reference mode."
+      ]
+    },
+    {
+      "id": "aut_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["troubleshooting", "systematic"],
+      "prompt": "Outline a systematic divide-and-conquer troubleshooting workflow when an autonomous device stops working.",
+      "model_answer": "Divide the loop into Power -> Sensor -> Controller/Logic -> Driver/Actuator. First verify power rails/batteries with a multimeter. Next inspect raw sensor readings in logs (is the sensor seeing the world?). Then check controller logic/state transitions. Finally command the actuator directly in isolation to verify drivers and mechanics.",
+      "key_concepts": ["power", "sensor", "controller|logic", "actuator|driver", "isolate|divide"],
+      "bullet_points": [
+        "Changing multiple variables at once hides which fix actually worked."
+      ]
+    },
+    {
+      "id": "aut_14",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["watchdog", "ota"],
+      "prompt": "What does a hardware Watchdog Timer (WDT) do on a remote microcontroller deployed in an attic or field?",
+      "options": [
+        "It automatically resets the MCU if firmware freezes and fails to periodically 'pet' (clear) the timer within a deadline",
+        "It measures ambient Wi-Fi signal strength in dBm",
+        "It encrypts MQTT messages with AES-256",
+        "It prevents batteries from ever discharging"
+      ],
+      "correct_index": 0,
+      "explanation": "If a cosmic bit-flip, infinite loop, or I2C bus hang stalls the code, the WDT expires and reboots the node back to a working state without manual power cycling.",
+      "distractor_notes": [
+        "Watchdogs are hardware fault-recovery timers, not RF meters or crypto engines."
+      ]
+    },
+    {
+      "id": "aut_15",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["vending machine", "sensors", "thought experiment"],
+      "prompt": "Design a Reliable Vending Machine Dispense-Verification System",
+      "scenario_context": "Customers complain that a spiral-coil vending machine sometimes takes money and spins the coil, yet the snack gets wedged and never drops. You must add sensing to detect failed vends and retry or refund.",
+      "parts": [
+        "Choose a sensor setup in the delivery chute to reliably detect falling items of different sizes, shapes, and colors.",
+        "Explain why a single center-mounted break-beam fails and how to fix it.",
+        "Describe the closed-loop retry/refund FSM logic."
+      ],
+      "rubric_items": [
+        "Rejects single break-beam (small/thin snack can fall beside the beam) and proposes a multi-beam curtain or piezo/impact plate in the bin.",
+        "Explains trade-offs of IR curtain (immune to item color/weight, needs modulation against ambient light) vs. piezo/weight (detects impact/mass, light chips may register weakly).",
+        "Defines FSM: Spin coil -> Wait for drop sensor window -> If no drop, nudge/advance coil slightly -> If still no drop, mark slot jammed and refund."
+      ],
+      "model_solution": "1) Chute sensor: Use an array of staggered modulated IR break-beams forming a horizontal light curtain across the drop chute (optionally backed by a piezo vibration strip on the bin floor).\n2) Why single beam fails: Narrow candy bars or tumbling bags easily miss a single narrow beam; a multi-beam curtain covers the full chute width regardless of item color.\n3) FSM logic: After energizing the coil motor, monitor the drop curtain for 2-3 seconds. If unbroken, command a small secondary pulse/nudge; if still unbroken, abort, flag the slot out-of-service, and issue a refund."
+    },
+    {
+      "id": "aut_16",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["underwater", "sensors", "comms", "thought experiment"],
+      "prompt": "Design an Autonomous Underwater Treasure-Exploration Vehicle",
+      "scenario_context": "An unmanned underwater vehicle must explore a murky saltwater wreck at 40 meters depth, avoid coral/metal debris, locate metallic artifacts, and return safely.",
+      "parts": [
+        "Choose propulsion (propellers vs. biomimetic flippers) and justify.",
+        "Select navigation/obstacle sensors (why cameras/lidar/GPS fail and what replaces them).",
+        "Address three harsh-environment engineering challenges (salinity/corrosion, pressure, and wireless comms loss)."
+      ],
+      "rubric_items": [
+        "Evaluates propellers (efficient cruising, can tangle in kelp/lines -> shroud them) vs. flippers (low silt disturbance, complex sealing).",
+        "Notes GPS RF attenuation underwater and camera/lidar scattering in murky water; selects sonar (acoustic range/imaging), IMU + Doppler/depth pressure sensor, and magnetometer/metal detector.",
+        "Addresses waterproofing/O-ring pressure sealing, sacrificial anodes/corrosion-resistant alloys against saltwater, and full onboard autonomy or tether because Wi-Fi/radio fails underwater."
+      ],
+      "model_solution": "1) Propulsion: Shrouded thrusters/propellers give efficient 6-DOF hover and thrust; biomimetic fins stir up less silt near fragile wrecks but add sealing complexity.\n2) Sensing: Radio GPS cannot penetrate water, and murky silt blinds cameras/ToF. Use acoustic sonar for obstacle avoidance and mapping, a pressure sensor for exact depth, IMU for attitude, and a pulse-induction metal detector for artifacts.\n3) Environment: Saltwater is conductive and corrosive - use O-ring pressure housings, marine-grade stainless/anodized aluminum/plastics, and conformal coatings. Because RF dies within centimeters in seawater, either run fully autonomous return-to-home behaviors or use an acoustic modem / fiber-optic tether."
+    },
+    {
+      "id": "aut_17",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["occupancy", "sensors", "privacy", "thought experiment"],
+      "prompt": "Design a Privacy-Preserving Building Floor Occupancy Counter",
+      "scenario_context": "A multi-floor library wants live occupancy counts per floor on a public dashboard without recording identifiable video of patrons, while handling people entering/exiting simultaneously through wide staircases and elevators.",
+      "parts": [
+        "Select a doorway/stairwell sensing modality that determines direction (in vs. out) without capturing faces.",
+        "Explain why a single PIR or single break-beam cannot count occupancy accurately.",
+        "Identify two edge cases (side-by-side walkers, drift over a full day) and how to handle them."
+      ],
+      "rubric_items": [
+        "Selects dual offset break-beams, low-res overhead ToF depth array, or overhead thermal array (no PII/faces).",
+        "Explains single PIR/beam detects motion/presence but cannot tell entry from exit direction.",
+        "Addresses side-by-side walkers (overhead ToF/thermal depth grid separates two blobs better than a horizontal beam).",
+        "Addresses cumulative count drift (nightly reset at closing time / periodic calibration)."
+      ],
+      "model_solution": "1) Modality: Mount an overhead low-resolution ToF depth sensor or thermal array (e.g., 8x8 or 32x32) above each staircase/elevator lobby, or dual offset IR break-beams on narrow doors. Overhead ToF/thermal preserves complete privacy (no faces) while tracking crossing direction.\n2) Why single fails: A single beam or PIR cannot distinguish entering from exiting.\n3) Edge cases: Wide stairs allow two people side-by-side, which breaks horizontal break-beams - overhead depth/thermal grids separate multiple blobs. Because tiny miscounts accumulate all day, reset counts to 0 after security sweeps at closing time."
+    },
+    {
+      "id": "aut_18",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["iot", "power", "mesh"],
+      "prompt": "Architect a Battery-Powered Greenhouse Mesh Sensor Network",
+      "scenario_context": "A 200-meter-long commercial greenhouse needs 30 battery-powered soil-moisture and temperature nodes reporting every 5 minutes to a local dashboard, even if internet drops.",
+      "parts": [
+        "Choose the wireless topology/protocol and justify why Wi-Fi fails here.",
+        "Describe the sleep/wake cycle and power budget strategy to last 1+ year on AA/LiFePO4 cells.",
+        "Explain how local edge persistence keeps automation (ventilation fans/valves) working offline."
+      ],
+      "rubric_items": [
+        "Selects LoRa (star to central gateway, easy 200 m+) or Zigbee/Thread mesh (with mains-powered repeaters along the greenhouse).",
+        "Explains Wi-Fi draws too much power during association/beacons and struggles across 200 m of wet foliage.",
+        "Uses deep sleep with RTC/timer wake every 5 min, fast sensor read + binary/compact payload, and low quiescent-current regulator.",
+        "Runs rules and MQTT/local hub on an edge server (e.g., Raspberry Pi/PLC) controlling fans/valves locally without cloud."
+      ],
+      "model_solution": "1) Protocol: Use LoRa (easily spans 200 m through humid foliage at microamp sleep) or a Zigbee/Thread mesh where mains-powered fan controllers act as routers for battery sensors. Wi-Fi's high power and 2.4 GHz attenuation make it poor for 1-year batteries.\n2) Power: Deep-sleep the MCU (<15 uA) using a low-quiescent regulator; wake via RTC every 5 minutes, power the soil sensor briefly via a GPIO/MOSFET (preventing probe electrolysis), send a compact binary packet, and sleep immediately.\n3) Offline resilience: Run the MQTT broker, state persistence, and if-then fan/irrigation rules on a local edge controller inside the greenhouse so climate control never depends on cloud internet."
+    }
+  ]
+}

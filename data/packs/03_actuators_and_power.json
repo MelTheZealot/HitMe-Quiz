@@ -1,0 +1,328 @@
+{
+  "pack_id": "03_actuators_and_power",
+  "title": "03. Actuators & Power Electronics",
+  "description": "Effectors vs actuators, gearing, brushed/brushless DC, steppers, servos, H-bridges, flyback diodes, linear motion, regulators, decoupling, and level shifting.",
+  "order": 3,
+  "questions": [
+    {
+      "id": "act_01",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["terminology", "actuators"],
+      "prompt": "Distinguish between an Effector and an Actuator, and between Locomotion and Manipulation.",
+      "model_answer": "An effector is the physical mechanism that interacts with the environment (wheels, grippers, legs), while an actuator is the muscle/device that provides the mechanical force or motion to drive it (motors, solenoids, hydraulics). Locomotion moves the agent itself through the environment; manipulation moves objects in the environment.",
+      "key_concepts": ["effector", "interacts|tool|wheel|gripper", "actuator", "force|motion|motor", "locomotion", "manipulation"],
+      "bullet_points": [
+        "Effector = what touches/pushes the world; Actuator = what powers the effector.",
+        "Locomotion = moving self; Manipulation = moving external objects."
+      ]
+    },
+    {
+      "id": "act_02",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["gears", "torque"],
+      "prompt": "If you add a 10:1 reduction gearbox to a DC motor (ignoring friction losses), what happens to output speed and output torque?",
+      "options": [
+        "Output speed decreases by 10x and output torque increases by 10x",
+        "Output speed increases by 10x and output torque increases by 10x",
+        "Output speed increases by 10x and output torque decreases by 10x",
+        "Both speed and torque remain unchanged"
+      ],
+      "correct_index": 0,
+      "explanation": "Mechanical power P = torque * angular_velocity is conserved (minus friction). Reducing speed by 10x multiplies torque by 10x.",
+      "distractor_notes": [
+        "You cannot increase both speed and torque simultaneously without increasing input power.",
+        "10:1 reduction slows the output shaft down to boost torque."
+      ]
+    },
+    {
+      "id": "act_03",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["gears", "backlash"],
+      "prompt": "Compare spur, helical, herringbone (double-helical), planetary, and strain-wave (harmonic) gears, and define backlash.",
+      "model_answer": "Backlash is the slight play or dead-band clearance between mating gear teeth when reversing direction. Spur gears are simple and cheap but noisy; helical gears engage smoothly and quietly but create axial thrust; herringbone gears cancel axial thrust; planetary gears offer compact high torque density; strain-wave gears provide very high reduction ratios with near-zero backlash.",
+      "key_concepts": ["backlash", "play|gap|reversal", "spur", "helical|axial thrust", "herringbone|double-helical", "planetary", "strain-wave|zero backlash"],
+      "bullet_points": [
+        "Backlash causes positioning error when an arm or wheel reverses direction.",
+        "Strain-wave (harmonic) drives are prized in precision multi-DOF arms."
+      ]
+    },
+    {
+      "id": "act_04",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["brushed dc", "motors"],
+      "prompt": "Which set of drawbacks is characteristic of standard Brushed DC motors?",
+      "options": [
+        "Mechanical brush/commutator friction and wear, electrical arcing/EMI noise, and zero holding torque when unpowered",
+        "Requires a 3-phase electronic speed controller and cannot run directly on a battery",
+        "Zero torque at low speeds unless microstepped",
+        "Cannot reverse direction even if supply polarity is swapped"
+      ],
+      "correct_index": 0,
+      "explanation": "Brushed DC motors physically rub carbon/metal brushes against a segmented commutator, causing wear, sparks/EMI, and freewheeling (no holding torque) when power is removed.",
+      "distractor_notes": [
+        "3-phase ESCs are for Brushless DC (BLDC) motors.",
+        "Microstepping applies to stepper motors.",
+        "Swapping polarity directly reverses a brushed DC motor."
+      ]
+    },
+    {
+      "id": "act_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["inductive load", "flyback diode"],
+      "prompt": "Why does switching off an inductive load (like a DC motor, relay coil, or solenoid) create a dangerous voltage spike, and how does a flyback diode protect the circuit?",
+      "model_answer": "An inductor resists sudden changes in current (V = L * dI/dt). Abruptly opening the switch forces a massive inductive voltage spike that can destroy transistors/MOSFETs. A flyback (freewheeling) diode wired in reverse-bias across the inductive load gives the decaying current a safe closed loop to recirculate until dissipated.",
+      "key_concepts": ["inductive|inductor", "voltage spike|kickback", "flyback diode", "reverse-bias|parallel", "recirculate|safe path"],
+      "bullet_points": [
+        "Connect the diode cathode to +V and anode to the switched/ground side.",
+        "In H-bridges, four body/clamp diodes handle bidirectional current."
+      ]
+    },
+    {
+      "id": "act_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["relays", "mosfet", "h-bridge"],
+      "prompt": "Why is a MOSFET preferred over an electromechanical relay for PWM speed control of a DC motor?",
+      "options": [
+        "MOSFETs switch silently at kilohertz speeds with no mechanical contact wear, whereas relays chatter, arc, and wear out rapidly under PWM",
+        "Relays cannot handle DC voltages above 3.3 V",
+        "MOSFETs automatically reverse motor direction with a single transistor",
+        "Relays consume zero coil current when energized"
+      ],
+      "correct_index": 0,
+      "explanation": "Relays are mechanical switches suited for slow on/off power switching, not kilohertz PWM. Solid-state MOSFETs switch in nanoseconds without wear.",
+      "distractor_notes": [
+        "Relays handle high DC/AC voltages well, just slowly.",
+        "Direction reversal requires an H-bridge (4 switches) or DPDT relay, not 1 MOSFET."
+      ]
+    },
+    {
+      "id": "act_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["h-bridge"],
+      "prompt": "Explain how an H-bridge reverses a DC motor's direction and what 'shoot-through' is.",
+      "model_answer": "An H-bridge arranges four switches around the motor in an 'H' shape. Closing diagonal pair A-top + B-bottom drives current forward; closing B-top + A-bottom reverses current and motor spin. Shoot-through occurs if both the top and bottom switches on the same side close simultaneously, creating a dead short from VCC to GND.",
+      "key_concepts": ["four switches|diagonal", "reverse current|polarity", "shoot-through", "short circuit|same side"],
+      "bullet_points": [
+        "Never turn on high-side and low-side switches of the same half-bridge together.",
+        "Hardware dead-time or driver logic prevents shoot-through."
+      ]
+    },
+    {
+      "id": "act_08",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["bldc", "motors"],
+      "prompt": "How does a Brushless DC (BLDC) motor achieve commutation without physical brushes?",
+      "options": [
+        "An electronic controller energizes 3-phase stator windings (120 deg apart) in sequence using rotor position feedback from Hall-effect sensors or back-EMF",
+        "It uses a mechanical slip ring made of liquid mercury",
+        "It relies on permanent magnets on the stator spinning around a brushed rotor",
+        "It runs directly off a single constant DC polarity with no switching"
+      ],
+      "correct_index": 0,
+      "explanation": "BLDC motors put permanent magnets on the rotor and coils on the stator, using electronic 3-phase switching guided by Hall sensors or back-EMF zero-crossings for higher efficiency and longevity.",
+      "distractor_notes": [
+        "No liquid mercury slip rings are used.",
+        "BLDC eliminates brushes completely and requires electronic commutation."
+      ]
+    },
+    {
+      "id": "act_09",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["stepper", "trinamic"],
+      "prompt": "Compare full-stepping, half-stepping, and microstepping in stepper motors, and explain why stepper motors can still lose position.",
+      "model_answer": "Full-stepping energizes coils to move one full step angle at maximum torque; half-stepping alternates single/dual coil states to double resolution; microstepping uses PWM sine/cosine currents to subdivide steps for smooth, quiet motion (at lower incremental torque). Because steppers are normally open-loop, excessive load or acceleration causes 'missed steps' with no automatic awareness of lost position.",
+      "key_concepts": ["full step", "half step", "microstepping|pwm", "open-loop", "missed steps|overload"],
+      "bullet_points": [
+        "Steppers provide strong holding torque when energized at rest.",
+        "Trinamic drivers (e.g., TMC2209) enable quiet microstepping and StallGuard sensorless homing."
+      ]
+    },
+    {
+      "id": "act_10",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["stepper", "bipolar", "unipolar"],
+      "prompt": "What is the main structural and torque difference between a unipolar and a bipolar stepper motor?",
+      "options": [
+        "Bipolar motors have no center taps and reverse current through the entire winding (higher torque per size); unipolar motors use center-tapped windings driven in one direction",
+        "Unipolar motors require an H-bridge for every wire",
+        "Bipolar motors can only spin in one direction",
+        "Unipolar motors have zero coils"
+      ],
+      "correct_index": 0,
+      "explanation": "Bipolar steppers (4 wires) energize the full coil in both directions using dual H-bridges, delivering more torque than unipolar steppers (5/6 wires) which only use half a winding per phase.",
+      "distractor_notes": [
+        "Unipolar motors can be driven with simple low-side transistors rather than full H-bridges.",
+        "Both types are bidirectional."
+      ]
+    },
+    {
+      "id": "act_11",
+      "type": "hit_me",
+      "difficulty": "easy",
+      "tags": ["servo", "closed-loop"],
+      "prompt": "Describe the 3 wires of a standard hobby servo, how its target angle is commanded, and how it achieves closed-loop control.",
+      "model_answer": "A standard hobby servo has Power (VCC), Ground (GND), and Signal (PWM). The control pulse width (typically 1.0 to 2.0 ms every 20 ms / 50 Hz) sets the target angle. Internally, a potentiometer coupled to the output gearbox feeds back actual shaft angle to a comparator/controller that drives the DC motor until error is zero.",
+      "key_concepts": ["power|vcc", "ground", "signal|pwm", "pulse width", "potentiometer", "closed-loop|feedback"],
+      "bullet_points": [
+        "Standard servos have mechanical stops (~180 deg); continuous-rotation servos remove the stop/pot feedback to act as speed-controlled gearmotors.",
+        "Jitter occurs from noisy power, poor PWM timing, or mechanical binding."
+      ]
+    },
+    {
+      "id": "act_12",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["linear motion", "actuators"],
+      "prompt": "Which linear actuator converts rotary motor motion into high-force, self-locking linear travel suitable for a 3D printer Z-axis?",
+      "options": [
+        "Lead screw",
+        "Solenoid",
+        "Shape-memory alloy wire (Flexinol)",
+        "Direct-drive propeller"
+      ],
+      "correct_index": 0,
+      "explanation": "A lead screw converts rotation into high mechanical-advantage linear motion and resists back-driving when unpowered, making it ideal for Z-axes.",
+      "distractor_notes": [
+        "Solenoids only provide short binary strike/valve strokes.",
+        "Flexinol contracts slowly by ~4-5% when heated and is low-force."
+      ]
+    },
+    {
+      "id": "act_13",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["linear motion", "flexinol"],
+      "prompt": "When would you choose a solenoid vs. a belt-and-pulley vs. shape-memory wire (Flexinol)?",
+      "model_answer": "Use a solenoid for fast, short-stroke binary actions (latches, valves, pinball flippers). Use a belt-and-pulley for fast, long-stroke linear motion (3D printer X/Y axes). Use Flexinol (nitinol) wire for ultra-compact, silent, lightweight contraction (~4% length) where slow response and low efficiency are acceptable.",
+      "key_concepts": ["solenoid", "short|binary|valve|latch", "belt", "fast|long", "flexinol|nitinol", "compact|silent|slow"],
+      "bullet_points": [
+        "Rack and pinion converts rotation to linear motion for heavy/rigid axes.",
+        "Flexinol requires heating current to contract and cooling time to relax."
+      ]
+    },
+    {
+      "id": "act_14",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["power", "regulators"],
+      "prompt": "Why is a buck (step-down) switching converter preferred over a linear voltage regulator (like a 7805) when stepping 12 V down to 5 V at 2 A?",
+      "options": [
+        "A linear regulator wastes (12 - 5) * 2 = 14 W as heat, whereas a buck converter achieves ~85-95% efficiency with far less heat",
+        "A linear regulator increases output voltage above 12 V",
+        "A buck converter produces zero switching noise on the rail",
+        "Linear regulators can only step AC to AC"
+      ],
+      "correct_index": 0,
+      "explanation": "Linear regulators burn excess voltage * current directly as heat (P = (Vin - Vout) * I). Buck converters use high-frequency switching and an inductor/capacitor to step down efficiently, though they introduce slight switching ripple.",
+      "distractor_notes": [
+        "Linear regulators can only step down DC.",
+        "Buck converters do produce some switching noise, unlike quiet linear regulators."
+      ]
+    },
+    {
+      "id": "act_15",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["power", "capacitors"],
+      "prompt": "What two distinct roles do bypass/decoupling capacitors serve in a motor-driven embedded system?",
+      "model_answer": "Large bulk electrolytic capacitors act as local energy reservoirs to absorb sudden motor inrush/stall current spikes and prevent logic brownouts. Small ceramic decoupling capacitors placed right next to IC power pins shunt high-frequency EMI and switching noise from brushes/PWM to ground.",
+      "key_concepts": ["reservoir|energy|inrush", "brownout", "high-frequency|emi|noise", "ceramic|bulk"],
+      "bullet_points": [
+        "Place 0.1 uF ceramic caps as close as possible to MCU VCC/GND pins.",
+        "Place larger electrolytic caps across motor driver power rails."
+      ]
+    },
+    {
+      "id": "act_16",
+      "type": "mcq",
+      "difficulty": "easy",
+      "tags": ["power", "batteries"],
+      "prompt": "What is the difference between a 'cell' and a 'battery', and what happens when cells are wired in series vs. parallel?",
+      "options": [
+        "A cell is a single electrochemical unit; a battery is one or more cells connected together (series adds voltage, parallel adds capacity/current)",
+        "A battery is always rechargeable, while a cell is never rechargeable",
+        "Wiring cells in series doubles amp-hour capacity while keeping voltage fixed",
+        "Wiring cells in parallel doubles voltage while keeping capacity fixed"
+      ],
+      "correct_index": 0,
+      "explanation": "Series connections sum cell voltages (e.g., 3 x 3.7 V Li-ion = 11.1 V) at the same Ah capacity; parallel connections sum Ah capacity and max current at the same voltage.",
+      "distractor_notes": [
+        "Both primary (non-rechargeable) and secondary (rechargeable) cells exist."
+      ]
+    },
+    {
+      "id": "act_17",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["level shifter", "logic"],
+      "prompt": "Why do you need a bidirectional logic level shifter when connecting a 5 V sensor or I2C bus to a 3.3 V microcontroller?",
+      "model_answer": "5 V logic signals can exceed a 3.3 V microcontroller's pin tolerance and damage its GPIO, while 3.3 V HIGH signals may fall below a 5 V device's minimum HIGH threshold. A bidirectional level shifter safely translates 3.3 V <-> 5 V in both directions on open-drain buses like I2C.",
+      "key_concepts": ["damage|tolerance", "threshold", "3.3v", "5v", "bidirectional|i2c"],
+      "bullet_points": [
+        "Simple resistor voltage dividers only work one-way (5 V -> 3.3 V) for unidirectional signals like UART TX or SPI MOSI.",
+        "I2C SDA/SCL are bidirectional open-drain, requiring a MOSFET-based bidirectional shifter."
+      ]
+    },
+    {
+      "id": "act_18",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["motors", "ratings"],
+      "prompt": "A DC motor datasheet lists: Nominal Voltage 12 V, No-Load Current 0.2 A, Operating Current 1.5 A, Stall Current 8.0 A. What power supply current rating is safest for two such motors?",
+      "options": [
+        "At least 16 A (or current-limited drivers rated above 8 A per channel) to handle simultaneous stall/inrush spikes",
+        "0.4 A total, since that is the no-load current",
+        "3.0 A total, with no margin for startup",
+        "1.0 A, because PWM reduces average current to zero"
+      ],
+      "correct_index": 0,
+      "explanation": "DC motors briefly draw near stall current every time they start from rest or reverse direction, and if both wheels jam, they can pull 2 x 8 A = 16 A.",
+      "distractor_notes": [
+        "Sizing only for no-load or steady operating current causes brownouts on startup or stall."
+      ]
+    },
+    {
+      "id": "act_19",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["servo", "troubleshooting"],
+      "prompt": "What causes hobby servo jitter, and why should you never power multiple servos directly from a microcontroller's onboard 5 V regulator?",
+      "model_answer": "Servo jitter is caused by noisy power rails, software-timed PWM jitter (e.g., OS interrupts on a Raspberry Pi), or worn potentiometer feedback. Microcontrollers' onboard 5 V pins cannot supply high servo startup/stall currents, causing voltage drops and MCU resets; use a dedicated 5-6 V buck converter with shared ground.",
+      "key_concepts": ["power rail|voltage drop", "pwm timing|interrupts", "dedicated supply|regulator", "shared ground"],
+      "bullet_points": [
+        "Always tie grounds together between the MCU and external servo power supply.",
+        "Use hardware PWM (PCA9685 or MCU timer peripherals) instead of software bit-banging."
+      ]
+    },
+    {
+      "id": "act_20",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["power", "actuators", "troubleshooting"],
+      "prompt": "Debug a Failing 12 V Mobile Platform Power & Drive System",
+      "scenario_context": "A mobile platform uses a 12 V LiPo battery, a 7805 linear regulator feeding a 5 V logic board, and two brushed DC motors driven by MOSFETs without flyback diodes. After 30 seconds of driving, the 7805 shuts down from heat, one MOSFET fails permanently shorted, and the logic board reboots whenever the motors start.",
+      "parts": [
+        "Explain why the MOSFET failed and how to prevent it.",
+        "Explain why the 7805 overheated and what component should replace it.",
+        "Explain how to stop the logic board from rebooting on motor startup."
+      ],
+      "rubric_items": [
+        "Identifies inductive voltage kickback destroying the MOSFET due to missing flyback diodes.",
+        "Calculates/explains 7805 linear power dissipation ((12-5)*I as heat) and recommends a buck (step-down) converter.",
+        "Identifies motor inrush/stall current causing battery sag/EMI and recommends bulk + ceramic decoupling capacitors.",
+        "Mentions separating or filtering logic power rail and ensuring common ground."
+      ],
+      "model_solution": "1) MOSFET failure: Switching inductive DC motors without flyback diodes sends high-voltage inductive spikes into the MOSFET drain, puncturing the junction. Add fast Schottky/rectifier flyback diodes across each motor (or use an H-bridge driver with built-in clamp diodes).\n2) 7805 overheating: Stepping 12 V -> 5 V linearly burns 7 V * I as heat. Replace the 7805 with an efficient buck converter.\n3) Reboots on startup: Motor startup pulls near-stall current, dragging down the rail and injecting brush EMI. Add bulk electrolytic capacitors on the motor rail, 0.1 uF ceramic decoupling caps at the MCU, and isolate logic power through the buck converter with its own input/output caps."
+    }
+  ]
+}

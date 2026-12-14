@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build / packaging artifacts
+build/
+dist/
+*.spec
+*.egg-info/
+
+# Local user progress
+user_progress.json
+
+# Media and raw study documents (strictly excluded)
+*.mp3
+*.wav
+*.m4a
+*.pdf
+*.pptx
+*.zip
+*_original.txt
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
