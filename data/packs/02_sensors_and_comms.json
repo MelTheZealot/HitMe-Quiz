@@ -64,7 +64,7 @@
         "It eliminates the need for a ground connection"
       ],
       "correct_index": 0,
-      "explanation": "By Ohm's law (V = I*R), placing the variable resistor in series with a fixed resistor creates a ratio V_out = V_in * R2 / (R1 + R2) that an ADC pin can sample.",
+      "explanation": "Placing the variable resistive sensor in series with a fixed resistor turns resistance changes into a proportional voltage at the midpoint that an ADC pin can sample.",
       "distractor_notes": [
         "Voltage dividers have high output impedance and cannot drive motors.",
         "Voltage dividers are analog circuits, not bus protocol converters."
@@ -239,12 +239,12 @@
       "type": "hit_me",
       "difficulty": "medium",
       "tags": ["ultrasonic", "rangefinding"],
-      "prompt": "Write the ultrasonic distance formula and list three real-world failure modes of ultrasonic rangefinders.",
-      "model_answer": "Distance = (time_of_flight * speed_of_sound) / 2 (dividing by 2 for round-trip travel). Failure modes include: acoustic absorption by soft/fuzzy surfaces (fabric, foam), specular reflection off angled smooth walls, minimum dead-zone range (ringing), wide beam cone hitting unintended side objects, and cross-talk between nearby units.",
-      "key_concepts": ["speed of sound", "divide by 2|round trip", "absorption|soft", "angled|specular", "minimum range|cone|cross-talk"],
+      "prompt": "How does an ultrasonic rangefinder measure distance, and what are three real-world environments or surfaces where it fails?",
+      "model_answer": "An ultrasonic sensor emits a short high-frequency sound pulse and measures the round-trip echo time back to the transducer. It fails on soft/fuzzy materials (cloth, foam, curtains) that absorb sound, smooth angled walls that reflect sound away from the receiver (specular reflection), very close targets inside its minimum ringing dead-zone, and multi-sensor setups where neighboring units cause cross-talk.",
+      "key_concepts": ["sound pulse|echo|round-trip", "absorb|soft|cloth|foam", "angled|reflect away|specular", "minimum range|cone|cross-talk"],
       "bullet_points": [
-        "Speed of sound in air (~343 m/s at 20 C) varies with air temperature.",
-        "Wide conical beam means a small nearby edge can dominate the return."
+        "Soft fabrics absorb acoustic energy, making padded walls look invisible.",
+        "Wide conical beams can pick up a nearby doorframe instead of an open hallway."
       ]
     },
     {

@@ -22,18 +22,18 @@
       "type": "mcq",
       "difficulty": "medium",
       "tags": ["gears", "torque"],
-      "prompt": "If you add a 10:1 reduction gearbox to a DC motor (ignoring friction losses), what happens to output speed and output torque?",
+      "prompt": "What is the fundamental mechanical trade-off when adding a reduction gearbox to a high-speed DC motor?",
       "options": [
-        "Output speed decreases by 10x and output torque increases by 10x",
-        "Output speed increases by 10x and output torque increases by 10x",
-        "Output speed increases by 10x and output torque decreases by 10x",
-        "Both speed and torque remain unchanged"
+        "It trades away output shaft speed to gain higher output torque (minus slight gearbox friction)",
+        "It increases both output speed and output torque simultaneously",
+        "It eliminates the motor's stall current completely",
+        "It converts DC input into 3-phase AC output"
       ],
       "correct_index": 0,
-      "explanation": "Mechanical power P = torque * angular_velocity is conserved (minus friction). Reducing speed by 10x multiplies torque by 10x.",
+      "explanation": "A reduction gearbox slows the output shaft down so the same motor power delivers higher twisting force (torque) for climbing slopes or lifting heavy loads.",
       "distractor_notes": [
-        "You cannot increase both speed and torque simultaneously without increasing input power.",
-        "10:1 reduction slows the output shaft down to boost torque."
+        "You cannot gain both speed and torque simultaneously from passive gears.",
+        "Gearboxes do not eliminate electrical stall current or change DC to AC."
       ]
     },
     {
@@ -215,18 +215,18 @@
       "type": "mcq",
       "difficulty": "medium",
       "tags": ["power", "regulators"],
-      "prompt": "Why is a buck (step-down) switching converter preferred over a linear voltage regulator (like a 7805) when stepping 12 V down to 5 V at 2 A?",
+      "prompt": "Why is a buck (step-down) switching converter preferred over a linear voltage regulator (like a 7805) when stepping a higher battery voltage down to 5 V at high current?",
       "options": [
-        "A linear regulator wastes (12 - 5) * 2 = 14 W as heat, whereas a buck converter achieves ~85-95% efficiency with far less heat",
-        "A linear regulator increases output voltage above 12 V",
-        "A buck converter produces zero switching noise on the rail",
-        "Linear regulators can only step AC to AC"
+        "A linear regulator burns the entire excess voltage drop as heat, whereas a buck converter switches efficiently with far less heat (at the cost of slight switching ripple)",
+        "A linear regulator boosts output voltage higher than the battery",
+        "A buck converter produces zero electrical switching noise",
+        "Linear regulators only work with AC wall outlets"
       ],
       "correct_index": 0,
-      "explanation": "Linear regulators burn excess voltage * current directly as heat (P = (Vin - Vout) * I). Buck converters use high-frequency switching and an inductor/capacitor to step down efficiently, though they introduce slight switching ripple.",
+      "explanation": "Linear regulators dissipate excess voltage as waste heat and can overheat or shut down at high current. Buck converters use high-frequency switching and an inductor to step voltage down efficiently, though they add minor switching noise.",
       "distractor_notes": [
-        "Linear regulators can only step down DC.",
-        "Buck converters do produce some switching noise, unlike quiet linear regulators."
+        "Linear regulators can only step down DC voltage.",
+        "Buck converters do introduce some switching ripple, unlike quiet linear regulators."
       ]
     },
     {
@@ -278,17 +278,17 @@
       "type": "mcq",
       "difficulty": "medium",
       "tags": ["motors", "ratings"],
-      "prompt": "A DC motor datasheet lists: Nominal Voltage 12 V, No-Load Current 0.2 A, Operating Current 1.5 A, Stall Current 8.0 A. What power supply current rating is safest for two such motors?",
+      "prompt": "Why must a motor driver and power supply be sized for a DC motor's stall/inrush current rather than its no-load or steady operating current?",
       "options": [
-        "At least 16 A (or current-limited drivers rated above 8 A per channel) to handle simultaneous stall/inrush spikes",
-        "0.4 A total, since that is the no-load current",
-        "3.0 A total, with no margin for startup",
-        "1.0 A, because PWM reduces average current to zero"
+        "Motors draw near-stall current every time they start from rest, reverse, or jam; undersized supplies suffer voltage brownouts and driver burnout",
+        "No-load current is always higher than stall current",
+        "PWM speed control eliminates startup inrush current completely",
+        "Operating current only matters when the motor is unplugged"
       ],
       "correct_index": 0,
-      "explanation": "DC motors briefly draw near stall current every time they start from rest or reverse direction, and if both wheels jam, they can pull 2 x 8 A = 16 A.",
+      "explanation": "When a rotor is stationary (startup or mechanical jam), there is no back-EMF opposing supply voltage, so current spikes to stall levels and can trip fuses or reset shared logic boards.",
       "distractor_notes": [
-        "Sizing only for no-load or steady operating current causes brownouts on startup or stall."
+        "Stall current is dramatically higher than no-load or normal running current."
       ]
     },
     {

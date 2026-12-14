@@ -50,18 +50,18 @@
       "id": "aut_04",
       "type": "mcq",
       "difficulty": "medium",
-      "tags": ["inverse square law", "mesh"],
-      "prompt": "Using the Inverse Square Law (I proportional to 1 / r^2), why does a multi-hop wireless mesh beat simply cranking up transmit power to reach 4x farther?",
+      "tags": ["mesh", "wireless", "power"],
+      "prompt": "Why do smart-home wireless networks prefer multi-hop mesh relaying over simply cranking up transmit power on a single central hub?",
       "options": [
-        "Reaching 4x distance directly requires 16x more transmit power (draining batteries and causing interference), whereas short mesh hops keep transmit power low and route around obstacles",
+        "Radio signal strength drops off rapidly with distance and walls, so boosting single-hop power drains batteries and hits RF limits, whereas short mesh hops route around obstacles at low power",
         "Mesh hops travel faster than the speed of light",
-        "Boosting transmit power 16x saves battery life",
-        "The Inverse Square Law only applies to underwater sonar"
+        "Cranking up transmit power saves battery life on all nodes",
+        "Mesh networks require zero power to operate"
       ],
       "correct_index": 0,
-      "explanation": "Signal intensity drops with r^2 (4x distance = 1/16 intensity). Splitting a link into shorter mesh hops drastically slashes required RF power, though battery-powered end nodes usually act as sleepy leaves rather than always-on routers.",
+      "explanation": "Because radio power attenuates steeply over distance and through building walls, short hop-by-hop relays via mains-powered devices cover large homes far more reliably than shouting from one hub.",
       "distractor_notes": [
-        "Higher transmit power drains batteries much faster and violates regulatory RF limits."
+        "Higher transmit power drains batteries faster and causes interference."
       ]
     },
     {

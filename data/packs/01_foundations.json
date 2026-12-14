@@ -192,20 +192,20 @@
       "id": "fnd_12",
       "type": "mcq",
       "difficulty": "medium",
-      "tags": ["physics", "sensors"],
-      "prompt": "When a diverging sensor beam (such as ultrasonic sound or a spotlight) travels twice as far from the emitter, how does the illuminated cross-sectional area scale?",
+      "tags": ["sensors", "beam width"],
+      "prompt": "Why does a wide, diverging ultrasonic beam struggle to detect a narrow doorway at long range compared to a narrow laser ToF sensor?",
       "options": [
-        "It increases by a factor of 4 (scales with distance squared)",
-        "It increases by a factor of 2 (linear scaling)",
-        "It remains constant regardless of distance",
-        "It decreases by a factor of 2"
+        "The diverging cone spreads over a much wider area with distance, so echoes from surrounding doorframes or walls dominate the return",
+        "Ultrasonic sound waves cannot reflect off wood or drywall",
+        "Laser ToF sensors emit acoustic pressure waves",
+        "Ultrasonic beams shrink to a pinpoint at long range"
       ],
       "correct_index": 0,
-      "explanation": "Because a cone's radius grows linearly with distance r, its cross-sectional area (pi * r^2) grows with r^2, so doubling distance quadruples the area and reduces intensity to 1/4.",
+      "explanation": "Because a diverging cone widens rapidly with distance, a nearby doorframe edge enters the beam and masks the open gap behind it, whereas a narrow optical ToF beam resolves small openings cleanly.",
       "distractor_notes": [
-        "Diameter/radius scales linearly, not area.",
-        "Only an ideally collimated laser stays nearly constant.",
-        "A diverging beam widens, it does not shrink."
+        "Sound reflects well off rigid wood and drywall.",
+        "ToF uses modulated light, not sound.",
+        "Diverging beams widen, they do not shrink."
       ]
     },
     {

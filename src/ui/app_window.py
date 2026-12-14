@@ -16,6 +16,7 @@ from src.ui.mcq_view import MultipleChoiceView
 from src.ui.scenario_view import ScenarioView
 from src.ui.summary_view import SummaryView
 from src.ui.theme import Theme, make_button
+from src.version import APP_VERSION
 
 
 class AppWindow(tk.Tk):
@@ -24,7 +25,7 @@ class AppWindow(tk.Tk):
     def __init__(self, manager: QuizManager) -> None:
         super().__init__()
         self.manager = manager
-        self.title("HitMe Quiz - Study Engine")
+        self.title(f"HitMe Quiz {APP_VERSION} - Study Engine")
         self.geometry("1180x780")
         self.minsize(960, 660)
         self.configure(bg=Theme.BG_DARK)
@@ -52,7 +53,7 @@ class AppWindow(tk.Tk):
 
         tk.Label(
             topbar,
-            text="HitMe Quiz",
+            text=f"HitMe Quiz {APP_VERSION}",
             bg=Theme.BG_SIDEBAR,
             fg=Theme.TEXT_PRIMARY,
             font=Theme.font(15, bold=True),

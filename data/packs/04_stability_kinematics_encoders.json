@@ -194,14 +194,13 @@
     {
       "id": "ske_13",
       "type": "hit_me",
-      "difficulty": "hard",
+      "difficulty": "medium",
       "tags": ["kinematics", "2-dof"],
-      "prompt": "In a coplanar 2-DOF arm with link lengths L1 and L2, how do you check if a target (x, y) is reachable, and why are there usually two IK solutions?",
-      "model_answer": "The target distance d = sqrt(x^2 + y^2) must satisfy |L1 - L2| <= d <= L1 + L2. Inside this annulus (except on the inner/outer boundary), the Law of Cosines yields two symmetric triangle configurations: elbow-up and elbow-down.",
-      "key_concepts": ["l1 + l2", "|l1 - l2|", "law of cosines|distance", "elbow-up|elbow-down|two solutions"],
+      "prompt": "Why can a coplanar 2-DOF manipulator arm have zero, one, or two valid inverse kinematics (IK) solutions for a target point?",
+      "model_answer": "If the target lies beyond full arm reach or inside the inner dead-zone when links differ in length, there are zero solutions. Right on the outer or inner boundary, the arm is fully stretched or folded, giving one unique solution. Inside the reachable annulus, there are two symmetric solutions: elbow-up and elbow-down.",
+      "key_concepts": ["out of reach|zero", "boundary|one", "elbow-up", "elbow-down", "two solutions"],
       "bullet_points": [
-        "Outer workspace boundary: d = L1 + L2 (fully extended).",
-        "Inner workspace boundary: d = |L1 - L2| (fully folded)."
+        "Choosing between elbow-up and elbow-down helps avoid table or obstacle collisions."
       ]
     },
     {
@@ -306,22 +305,22 @@
     {
       "id": "ske_20",
       "type": "scenario",
-      "difficulty": "hard",
-      "tags": ["2-dof", "ik", "servo"],
-      "prompt": "Map a Coplanar 2-DOF Arm from Target Coordinates to Servo Pulse Widths",
-      "scenario_context": "A planar 2-DOF arm has link lengths L1 = 15 cm and L2 = 15 cm, driven by two 180-deg hobby servos (1000 us = 0 deg, 2000 us = 180 deg). A user requests target (x = 0 cm, y = 35 cm).",
+      "difficulty": "medium",
+      "tags": ["2-dof", "ik", "servo", "troubleshooting"],
+      "prompt": "Troubleshoot an Uncalibrated 2-DOF Hobby Servo Arm",
+      "scenario_context": "A planar 2-DOF arm driven by two standard 180-deg hobby servos is commanded to reach a target beyond its physical arm length. When commanded to home, one servo buzzes loudly against its plastic case, and both joints jitter visibly while idle.",
       "parts": [
-        "Check whether (0, 35) is reachable and explain what the controller should do.",
-        "For a valid target like (0, 21.21), outline the steps from (x, y) to servo microsecond commands.",
-        "Explain one mechanical issue if the servo horn is mounted 15 deg off-center."
+        "Explain how the inverse kinematics controller should handle an out-of-reach target safely.",
+        "Diagnose why the servo buzzes against its case at home and how to fix it.",
+        "Identify two causes of idle servo jitter and how to eliminate them."
       ],
       "rubric_items": [
-        "Computes d = 35 cm > L1 + L2 (30 cm) -> unreachable; controller should reject or clamp to workspace boundary.",
-        "Outlines IK: compute distance d, Law of Cosines for elbow angle theta2, atan2/triangle offset for shoulder theta1.",
-        "Maps joint angles (deg) linearly to pulse widths (1000..2000 us) with angle clamping to 0..180 deg.",
-        "Explains zero-offset calibration error: all poses shift by 15 deg and one end may hit the servo's hard mechanical stop."
+        "Recommends checking reachability before commanding joints and rejecting or clamping out-of-reach targets to the workspace boundary.",
+        "Diagnoses mechanical zero-offset misalignment (servo horn mounted off-center) driving the gear train into its internal 180-deg hard stop.",
+        "Fixes buzzing by centering servos via PWM before attaching horns (or adding firmware angle offsets/soft limits).",
+        "Identifies noisy/shared power rails and OS software-PWM timing jitter; recommends a dedicated 5-6 V buck supply (shared ground) and hardware PWM."
       ],
-      "model_solution": "1) Reachability: d = sqrt(0^2 + 35^2) = 35 cm, which exceeds L1 + L2 = 30 cm. Reject the command (or clamp to radius 30 cm with a warning) rather than feeding >1 into acos() and crashing.\n2) IK -> PWM pipeline: For (0, 21.21), d ~ 21.21 cm. Use Law of Cosines to solve elbow angle theta2, then atan2(y, x) minus the triangle offset to solve shoulder theta1 (choosing elbow-up or elbow-down). Map each angle in [0, 180] deg via pulse_us = 1000 + (angle / 180) * 1000.\n3) Mechanical offset: A 15 deg horn misalignment shifts every pose and can drive the servo against its internal 180 deg hard stop, causing stall current spikes."
+      "model_solution": "1) Unreachable targets: Validate that the requested point lies inside the arm's reachable envelope before solving IK; reject the move or clamp smoothly to the outer boundary rather than crashing or winding joints to extreme stops.\n2) Case buzzing: The servo horn was attached off-center relative to the internal potentiometer, so commanding 0 deg drives the output against the servo's hard mechanical stop (drawing stall current). Command mid-point PWM before installing horns and enforce firmware soft limits.\n3) Idle jitter: Caused by voltage sag/noise on an underpowered MCU 5 V pin or software-timed PWM jitter on an OS. Power servos from a dedicated 5-6 V buck converter with shared ground and use hardware PWM."
     },
     {
       "id": "ske_21",
