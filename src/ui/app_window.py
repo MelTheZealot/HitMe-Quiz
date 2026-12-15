@@ -32,6 +32,8 @@ class AppWindow(tk.Tk):
         self.configure(bg=Theme.BG_DARK)
 
         self.selected_mode = tk.StringVar(value="hit_me")
+        self.active_mode: str = "hit_me"
+        self._guard_popup: tk.Toplevel | None = None
         self.pack_vars: Dict[str, tk.BooleanVar] = {}
         self.pack_labels: Dict[str, tk.Checkbutton] = {}
         self.active_view_name = "welcome"
@@ -124,6 +126,7 @@ class AppWindow(tk.Tk):
                 text=label,
                 variable=self.selected_mode,
                 value=value,
+                command=self._on_mode_selected,
                 bg=Theme.BG_SIDEBAR,
                 fg=Theme.TEXT_PRIMARY,
                 selectcolor=Theme.BG_INPUT,
@@ -392,6 +395,91 @@ class AppWindow(tk.Tk):
 
         self.content_canvas.yview_moveto(0)
 
+    def _on_mode_selected(self) -> None:
+        chosen = self.selected_mode.get()
+        if self.manager.session.is_session_active and chosen != self.active_mode:
+            self.selected_mode.set(self.active_mode)
+            self._show_mode_guard_popup()
+            return
+        self.active_mode = chosen
+
+    def _show_mode_guard_popup(self) -> None:
+        if self._guard_popup is not None and self._guard_popup.winfo_exists():
+            self._guard_popup.lift()
+            return
+
+        popup = tk.Toplevel(self)
+        self._guard_popup = popup
+        popup.overrideredirect(True)
+        popup.configure(bg=Theme.BORDER)
+        try:
+            popup.wm_attributes("-alpha", 0.90)
+        except tk.TclError:
+            pass
+
+        card = tk.Frame(popup, bg=Theme.BG_ELEVATED, padx=22, pady=18)
+        card.pack(padx=2, pady=2)
+
+        msg = (
+            "Hit the End Game (Good Game) button first if you want to switch modes,\n"
+            "then pick your new game mode and hit Play Again."
+        )
+        lbl = tk.Label(
+            card,
+            text=msg,
+            bg=Theme.BG_ELEVATED,
+            fg=Theme.TEXT_PRIMARY,
+            font=Theme.font(11, bold=True),
+            justify=tk.LEFT,
+            wraplength=440,
+        )
+        lbl.pack(fill=tk.X, pady=(0, 8))
+
+        hint = tk.Label(
+            card,
+            text="(Click anywhere or press Esc to close)",
+            bg=Theme.BG_ELEVATED,
+            fg=Theme.TEXT_MUTED,
+            font=Theme.font(9),
+        )
+        hint.pack(anchor="e")
+
+        popup.update_idletasks()
+        pw = popup.winfo_reqwidth()
+        ph = popup.winfo_reqheight()
+        rx = self.winfo_rootx() + (self.winfo_width() - pw) // 2
+        ry = self.winfo_rooty() + (self.winfo_height() - ph) // 2
+        popup.geometry(f"+{rx}+{ry}")
+        popup.lift()
+
+        binding_ids: list[tuple[str, str]] = []
+
+        def dismiss(_event=None) -> None:
+            for seq, bid in binding_ids:
+                try:
+                    self.unbind(seq, bid)
+                except tk.TclError:
+                    pass
+            binding_ids.clear()
+            if popup.winfo_exists():
+                popup.destroy()
+            if self._guard_popup is popup:
+                self._guard_popup = None
+
+        for w in (popup, card, lbl, hint):
+            w.bind("<Button-1>", dismiss)
+            w.bind("<Escape>", dismiss)
+
+        def attach_global_dismiss() -> None:
+            if not popup.winfo_exists():
+                return
+            b_click = self.bind("<Button-1>", dismiss, add="+")
+            b_esc = self.bind("<Escape>", dismiss, add="+")
+            binding_ids.append(("<Button-1>", b_click))
+            binding_ids.append(("<Escape>", b_esc))
+
+        self.after(60, attach_global_dismiss)
+
     def _start_round(self) -> None:
         mode = self.selected_mode.get()
         count = self.manager.start_session(mode)
@@ -401,6 +489,7 @@ class AppWindow(tk.Tk):
                 "Please enable at least one topic pack that contains questions for this mode.",
             )
             return
+        self.active_mode = mode
         self._refresh_topbar()
         self._load_next_question()
 
@@ -451,6 +540,7 @@ class AppWindow(tk.Tk):
         session = self.manager.end_session()
         self.summary_view.load_summary(session)
         self._show_view("summary")
+        self._refresh_topbar()
 
     def _open_dictionary(self) -> None:
         modal = DictionaryModal(self)

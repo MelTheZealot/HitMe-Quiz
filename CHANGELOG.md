@@ -4,6 +4,10 @@ All notable updates to HitMe-Quiz are documented in this file.
 
 ## Patch History
 
+### v1.2.1 - 2026-12-14
+- Added a mid-game mode-switch guard (`is_session_active`) with a centered, semi-transparent click-anywhere-or-Esc-to-close pop-up when trying to change game modes mid-round.
+- Verified and hardened the End Game (Good Game) -> Switch Mode -> Play Again flow so scores, retry queue, and active view reset cleanly across all mode combinations.
+
 ### v1.2.0 - 2026-12-14
 - Fixed Rapid-Fire MCQ answer shuffling so options are randomized every time a question loads and the correct index is tracked dynamically.
 - Added a searchable Dictionary button next to Good Game (and on the Welcome screen) backed by `data/dictionary.json`, with live search across terms, abbreviations, and keywords.

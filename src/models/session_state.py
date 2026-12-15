@@ -29,6 +29,7 @@ class SessionState:
     """Tracks live session metrics, streaks, and per-pack results."""
 
     mode: str = "hit_me"
+    is_session_active: bool = False
     correct_count: int = 0
     close_count: int = 0
     wrong_count: int = 0

@@ -52,7 +52,7 @@ class QuizManager:
 
     def start_session(self, mode: str) -> int:
         """Start a new quiz round for the selected mode and enabled packs."""
-        self.session = SessionState(mode=mode)
+        self.session = SessionState(mode=mode, is_session_active=False)
         self.current_question = None
 
         selected_questions: List[Question] = []
@@ -64,6 +64,8 @@ class QuizManager:
                     selected_questions.append(q)
 
         self.retry_queue.load(selected_questions, shuffle=True)
+        if selected_questions:
+            self.session.is_session_active = True
         return len(selected_questions)
 
     def next_question(self) -> Question | None:
@@ -97,6 +99,7 @@ class QuizManager:
 
     def end_session(self) -> SessionState:
         """Finalize the current round and return the session summary."""
+        self.session.is_session_active = False
         if self.session.total_answered > 0:
             self.progress_store.increment_sessions_completed()
         return self.session
