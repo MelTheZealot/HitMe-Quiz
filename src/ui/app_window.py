@@ -1,10 +1,12 @@
 """Main application window for HitMe Quiz."""
 
 import tkinter as tk
+import webbrowser
 from tkinter import messagebox
 from typing import Dict
 
 from src.engine.quiz_manager import QuizManager
+from src.engine.UpdateChecker import UpdateCheckResult, check_for_updates_async
 from src.models.base import (
     HitMeQuestion,
     MultipleChoiceQuestion,
@@ -88,6 +90,15 @@ class AppWindow(tk.Tk):
             active_bg=Theme.ACCENT,
         )
         self.dictionary_btn.pack(side=tk.RIGHT, padx=(0, 8))
+
+        self.update_btn = make_button(
+            topbar,
+            text="Check for Updates",
+            command=self._handle_check_updates,
+            bg=Theme.BG_ELEVATED,
+            active_bg=Theme.ACCENT,
+        )
+        self.update_btn.pack(side=tk.RIGHT, padx=(0, 8))
 
         # Body split: sidebar + main content
         body = tk.Frame(self, bg=Theme.BG_DARK)
@@ -574,3 +585,86 @@ class AppWindow(tk.Tk):
         modal = DictionaryModal(self)
         modal.transient(self)
         modal.focus_set()
+
+    def _handle_check_updates(self) -> None:
+        self.update_btn.config(text="Checking...", state=tk.DISABLED)
+        check_for_updates_async(
+            current_version=APP_VERSION,
+            on_complete=self._on_update_check_done,
+            schedule_fn=self.after,
+        )
+
+    def _on_update_check_done(self, result: UpdateCheckResult) -> None:
+        self.update_btn.config(text="Check for Updates", state=tk.NORMAL)
+        self._show_update_popup(result)
+
+    def _show_update_popup(self, result: UpdateCheckResult) -> None:
+        popup = tk.Toplevel(self)
+        popup.title("Software Update")
+        popup.configure(bg=Theme.BG_CARD)
+        popup.resizable(False, False)
+        popup.transient(self)
+
+        frame = tk.Frame(popup, bg=Theme.BG_CARD, padx=22, pady=18)
+        frame.pack(fill=tk.BOTH, expand=True)
+
+        if result.status == "update_available":
+            heading = "Update Available"
+            color = Theme.SUCCESS
+        elif result.status == "up_to_date":
+            heading = "Up to Date"
+            color = Theme.ACCENT_HOVER
+        else:
+            heading = "Update Check Failed"
+            color = Theme.WARNING
+
+        tk.Label(
+            frame,
+            text=heading,
+            bg=Theme.BG_CARD,
+            fg=color,
+            font=Theme.font(13, bold=True),
+            anchor="w",
+        ).pack(fill=tk.X, pady=(0, 8))
+
+        tk.Label(
+            frame,
+            text=result.message,
+            bg=Theme.BG_CARD,
+            fg=Theme.TEXT_PRIMARY,
+            font=Theme.font(11),
+            justify=tk.LEFT,
+            anchor="w",
+            wraplength=420,
+        ).pack(fill=tk.X, pady=(0, 14))
+
+        btn_row = tk.Frame(frame, bg=Theme.BG_CARD)
+        btn_row.pack(fill=tk.X)
+
+        if result.status == "update_available" and result.download_url:
+            make_button(
+                btn_row,
+                text="Open Download Page",
+                command=lambda: (
+                    webbrowser.open(result.download_url),
+                    popup.destroy(),
+                ),
+                bg=Theme.ACCENT,
+                active_bg=Theme.ACCENT_HOVER,
+            ).pack(side=tk.LEFT, padx=(0, 8))
+
+        make_button(
+            btn_row,
+            text="Close",
+            command=popup.destroy,
+            bg=Theme.BG_ELEVATED,
+        ).pack(side=tk.RIGHT)
+
+        popup.bind("<Escape>", lambda _e: popup.destroy())
+        popup.update_idletasks()
+        pw = popup.winfo_reqwidth()
+        ph = popup.winfo_reqheight()
+        rx = self.winfo_rootx() + (self.winfo_width() - pw) // 2
+        ry = self.winfo_rooty() + (self.winfo_height() - ph) // 2
+        popup.geometry(f"+{rx}+{ry}")
+        popup.focus_set()

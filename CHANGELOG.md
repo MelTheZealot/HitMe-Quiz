@@ -4,6 +4,9 @@ All notable updates to HitMe-Quiz are documented in this file.
 
 ## Patch History
 
+### v1.4.0 - 2026-12-14
+- Added a non-blocking **Check for Updates** button (`src/engine/UpdateChecker.py`) that queries the public GitHub Releases API (with `/tags` fallback) in a background thread and links directly to the download page when a newer version is available.
+
 ### v1.3.0 - 2026-12-14
 - Redesigned Exam Scenario Mode into a scrollable multi-section exam paper (`Section A`, `Section B`, `Section C`) with mark weights, per-question multi-line answer boxes, individual **Reveal Rubric & Solution** toggles, a **Grade Exam** button (auto-expanding all rubrics, pre-suggesting hits via local keyword matching, and computing total/section scores), and a **New Exam** button.
 - Added Package 11 (`data/packs/11_lab_concepts.json`) covering practical lab station concepts (part sorting, dual-Z gantry plotters, 2-DOF coplanar plotters, guarded-control platforms, and 6-DOF articulated arms), set **unchecked by default** (`default_enabled: false`) so lab material never leaks into the default lecture exam pool.
