@@ -1,8 +1,8 @@
-# HitMe Quiz (v1.2.1)
+# HitMe Quiz (v1.3.0)
 
-A lightweight, offline, cross-platform desktop study quiz engine built with Python and Tkinter. Designed for active recall, rapid-fire multiple-choice drills, and multi-part applied scenarios using modular JSON topic packs.
+A lightweight, offline, cross-platform desktop study quiz engine built with Python and Tkinter. Designed for active recall, rapid-fire multiple-choice drills, and scrollable mock-exam papers using modular JSON topic packs.
 
-See [CHANGELOG.md](CHANGELOG.md) for the full **Patch History** (`v1.2.1`: mid-game mode-switch guard pop-up and clean End Game -> Switch Mode -> Play Again flow).
+See [CHANGELOG.md](CHANGELOG.md) for the full **Patch History** (`v1.3.0`: scrollable Exam Scenario paper with Grade Exam, Package 11 lab concepts unchecked by default, and strict topic filtering).
 
 ## Features
 

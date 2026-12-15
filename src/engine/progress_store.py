@@ -13,6 +13,7 @@ class ProgressStore:
 
     def __init__(self, file_path: Path | None = None) -> None:
         self.file_path = file_path or (get_writable_root() / "user_progress.json")
+        self.has_saved_file = self.file_path.exists()
         self.data: dict = {
             "disabled_packs": [],
             "questions": {},

@@ -252,6 +252,18 @@ class AppWindow(tk.Tk):
         self.content_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         content_scroll.pack(side=tk.RIGHT, fill=tk.Y)
 
+        def _on_mousewheel(event) -> None:
+            if event.num == 4:
+                self.content_canvas.yview_scroll(-3, "units")
+            elif event.num == 5:
+                self.content_canvas.yview_scroll(3, "units")
+            elif event.delta:
+                self.content_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+        self.content_canvas.bind_all("<MouseWheel>", _on_mousewheel)
+        self.content_canvas.bind_all("<Button-4>", _on_mousewheel)
+        self.content_canvas.bind_all("<Button-5>", _on_mousewheel)
+
         # Views
         self.welcome_view = self._build_welcome_view()
         self.hit_me_view = HitMeView(
@@ -267,8 +279,10 @@ class AppWindow(tk.Tk):
         )
         self.scenario_view = ScenarioView(
             self.content_frame,
+            get_pack_title=self.manager.get_pack_title,
             on_record=self._record_and_refresh,
-            on_next=self._load_next_question,
+            on_new_exam=self._start_round,
+            evaluator=self.manager.evaluator,
         )
         self.summary_view = SummaryView(
             self.content_frame,
@@ -482,6 +496,20 @@ class AppWindow(tk.Tk):
 
     def _start_round(self) -> None:
         mode = self.selected_mode.get()
+        if mode == "scenario":
+            sections = self.manager.build_exam_sheet()
+            if not sections:
+                messagebox.showwarning(
+                    "No Questions Available",
+                    "Please enable at least one topic pack that contains exam questions.",
+                )
+                return
+            self.active_mode = mode
+            self.scenario_view.load_exam(sections)
+            self._show_view("scenario")
+            self._refresh_topbar()
+            return
+
         count = self.manager.start_session(mode)
         if count == 0:
             messagebox.showwarning(

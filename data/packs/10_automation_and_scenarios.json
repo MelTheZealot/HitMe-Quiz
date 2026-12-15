@@ -167,24 +167,6 @@
       ]
     },
     {
-      "id": "aut_12",
-      "type": "mcq",
-      "difficulty": "medium",
-      "tags": ["gcode", "3d printing"],
-      "prompt": "In G-code motion control, what is the difference between G90 (Absolute) and G91 (Relative) positioning, and what causes dual Z-axis lead-screw desync?",
-      "options": [
-        "G90 interprets coordinates relative to the machine origin (0,0,0), while G91 moves by an offset from the current position; dual Z-screws desync when one stepper loses power/misses steps or drifts independently when disabled",
-        "G90 turns off the motors; G91 heats the bed",
-        "Dual Z-screws desync because G90 rotates clockwise only",
-        "G91 forces all axes to home to limit switches"
-      ],
-      "correct_index": 0,
-      "explanation": "Mixing up G90/G91 can crash a toolhead into the frame; independent dual Z steppers can sag unequally when motors disable unless synced via mechanical belt, dual endstops, or probe tramming.",
-      "distractor_notes": [
-        "G90/G91 strictly control coordinate reference mode."
-      ]
-    },
-    {
       "id": "aut_13",
       "type": "hit_me",
       "difficulty": "medium",

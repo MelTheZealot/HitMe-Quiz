@@ -29,6 +29,11 @@ class QuizManager:
         self.session = SessionState()
         self.current_question: Question | None = None
 
+        if not self.progress_store.has_saved_file:
+            self.progress_store.data["disabled_packs"] = sorted(
+                p.pack_id for p in self.packs if not p.default_enabled
+            )
+
         for pack in self.packs:
             pack.enabled = self.progress_store.is_pack_enabled(pack.pack_id)
 
@@ -67,6 +72,53 @@ class QuizManager:
         if selected_questions:
             self.session.is_session_active = True
         return len(selected_questions)
+
+    def build_exam_sheet(self) -> List[tuple[str, List[tuple[Question, int]]]]:
+        """Build a multi-section exam paper strictly from enabled packs."""
+        import random
+
+        self.session = SessionState(mode="scenario", is_session_active=False)
+        self.current_question = None
+
+        hit_me_easy: List[Question] = []
+        hit_me_med: List[Question] = []
+        scenarios: List[Question] = []
+
+        for pack in self.packs:
+            if not pack.enabled:
+                continue
+            for q in pack.questions:
+                if q.q_type == "hit_me":
+                    if q.difficulty == "easy":
+                        hit_me_easy.append(q)
+                    else:
+                        hit_me_med.append(q)
+                elif q.q_type == "scenario":
+                    scenarios.append(q)
+
+        random.shuffle(hit_me_easy)
+        random.shuffle(hit_me_med)
+        random.shuffle(scenarios)
+
+        sec_a = [(q, 2) for q in hit_me_easy[:4]]
+        sec_b_pool = hit_me_med + hit_me_easy[4:]
+        sec_b = [(q, 3) for q in sec_b_pool[:3]]
+        sec_c = [
+            (q, max(len(getattr(q, "rubric_items", [])), 3))
+            for q in scenarios[:3]
+        ]
+
+        sections: List[tuple[str, List[tuple[Question, int]]]] = []
+        if sec_a:
+            sections.append(("Section A: Quick-Fire Terms & Distinctions", sec_a))
+        if sec_b:
+            sections.append(("Section B: Short Answer & Trade-Offs", sec_b))
+        if sec_c:
+            sections.append(("Section C: Troubleshooting & System Design Scenarios", sec_c))
+
+        if sections:
+            self.session.is_session_active = True
+        return sections
 
     def next_question(self) -> Question | None:
         """Pull the next question from the retry queue."""

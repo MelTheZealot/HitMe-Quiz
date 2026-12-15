@@ -252,19 +252,6 @@
       ]
     },
     {
-      "id": "ske_17",
-      "type": "hit_me",
-      "difficulty": "medium",
-      "tags": ["kinematics", "6-dof"],
-      "prompt": "When programming a 6-DOF articulated arm between two saved waypoints, why can joint-space interpolation pass through illegal intermediate orientations?",
-      "model_answer": "Interpolating each joint angle independently from start to goal swings the links along curved arcs in 3D space. Even if both endpoints are valid, intermediate poses can collide with the table/workpiece or flip a held cup upside down unless Cartesian/path constraints are enforced.",
-      "key_concepts": ["joint-space|interpolate", "curved|arc", "collision|orientation", "cartesian|intermediate"],
-      "bullet_points": [
-        "Zero-gravity / freedrive teaching records endpoints, not collision-free Cartesian paths.",
-        "Always check intermediate waypoints or plan in Cartesian space with orientation constraints."
-      ]
-    },
-    {
       "id": "ske_18",
       "type": "mcq",
       "difficulty": "easy",

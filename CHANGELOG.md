@@ -4,6 +4,11 @@ All notable updates to HitMe-Quiz are documented in this file.
 
 ## Patch History
 
+### v1.3.0 - 2026-12-14
+- Redesigned Exam Scenario Mode into a scrollable multi-section exam paper (`Section A`, `Section B`, `Section C`) with mark weights, per-question multi-line answer boxes, individual **Reveal Rubric & Solution** toggles, a **Grade Exam** button (auto-expanding all rubrics, pre-suggesting hits via local keyword matching, and computing total/section scores), and a **New Exam** button.
+- Added Package 11 (`data/packs/11_lab_concepts.json`) covering practical lab station concepts (part sorting, dual-Z gantry plotters, 2-DOF coplanar plotters, guarded-control platforms, and 6-DOF articulated arms), set **unchecked by default** (`default_enabled: false`) so lab material never leaks into the default lecture exam pool.
+- Enforced strict topic-pack filtering across Hit Me, Rapid-Fire MCQ, and Exam Scenario modes, plus added smooth mousewheel scrolling.
+
 ### v1.2.1 - 2026-12-14
 - Added a mid-game mode-switch guard (`is_session_active`) with a centered, semi-transparent click-anywhere-or-Esc-to-close pop-up when trying to change game modes mid-round.
 - Verified and hardened the End Game (Good Game) -> Switch Mode -> Play Again flow so scores, retry queue, and active view reset cleanly across all mode combinations.

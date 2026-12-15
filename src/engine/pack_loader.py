@@ -65,13 +65,15 @@ class PackLoader:
             if question is not None:
                 questions.append(question)
 
+        default_enabled = bool(raw.get("default_enabled", True))
         return TopicPack(
             pack_id=pack_id,
             title=title,
             description=description,
             order=order,
             questions=questions,
-            enabled=True,
+            enabled=default_enabled,
+            default_enabled=default_enabled,
         )
 
     @staticmethod

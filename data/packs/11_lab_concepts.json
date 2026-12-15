@@ -1,0 +1,168 @@
+{
+  "pack_id": "11_lab_concepts",
+  "title": "11. Practical Lab Station Concepts",
+  "description": "Applied lab hardware concepts: part sorting, 2-axis gantry plotters, 2-DOF coplanar arms, guarded-control platforms, and 6-DOF articulated arms.",
+  "order": 11,
+  "default_enabled": false,
+  "questions": [
+    {
+      "id": "lab_01",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["part sorter", "encoders", "homing"],
+      "prompt": "In a part-sorting station with an incremental encoder and a home limit switch, why must the stage run a homing routine at startup and pair coarse fast moves with fine slow moves?",
+      "model_answer": "Incremental encoders lose their zero reference whenever power is cut, so the stage must drive to a physical limit switch at boot to reset its counter. Fast coarse moves save cycle time across long travel, while slow fine moves on final approach prevent overshoot and keep stop repeatability tight.",
+      "key_concepts": ["incremental|lose zero|power", "limit switch|homing", "coarse|fast", "fine|slow|overshoot"],
+      "bullet_points": [
+        "Incremental encoders only track relative ticks from power-on.",
+        "Limit switches give a repeatable physical zero mark.",
+        "Fast travel + slow final approach balances speed and accuracy."
+      ]
+    },
+    {
+      "id": "lab_02",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["part sorter", "vision", "lighting"],
+      "prompt": "When sorting colored parts under changing room lights, why do fixed RGB thresholds fail and how do background subtraction or convex hulls help?",
+      "options": [
+        "Ambient light and shadows shift all RGB channels together; HSV/normalized color plus segmentation and a convex hull isolate the part's clean silhouette, while background subtraction breaks if the camera or lighting shifts",
+        "RGB cameras cannot see red or blue under indoor LEDs",
+        "Convex hulls automatically adjust room ceiling lights",
+        "Background subtraction works best when the camera is shaken constantly"
+      ],
+      "correct_index": 0,
+      "explanation": "Room lighting and shadows alter brightness across R, G, and B at once. Using HSV/histograms and wrapping segmented blobs in a convex hull gives a clean shape even with small glare holes, while static background subtraction fails if lighting drifts.",
+      "distractor_notes": [
+        "RGB sensors see red and blue fine, just mixed with brightness changes."
+      ]
+    },
+    {
+      "id": "lab_03",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["gantry", "gcode", "3d printing"],
+      "prompt": "In G-code motion control, what is the difference between G90 (Absolute) and G91 (Relative) positioning, and what happens on a dual Z-screw gantry with only one Z limit switch?",
+      "options": [
+        "G90 moves to coordinates relative to the machine origin, while G91 moves by an offset from the current spot; with only one Z limit switch, the second Z screw can drift out of level when motors power off",
+        "G90 turns off the motors; G91 heats the nozzle",
+        "Dual Z screws automatically stay level forever without power",
+        "G91 forces all axes to crash into the origin"
+      ],
+      "correct_index": 0,
+      "explanation": "Mixing up G90 and G91 can slam a toolhead into the frame. On dual Z-lead-screw gantries with a single endstop, one side can sag slightly when steppers disable, tilting the X gantry unless synced with a belt or dual endstops.",
+      "distractor_notes": [
+        "G90/G91 strictly select coordinate reference mode."
+      ]
+    },
+    {
+      "id": "lab_04",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["gantry", "serial", "svg"],
+      "prompt": "Why should a gantry plotter separate low-level CNC/G-code motion buffering on the microcontroller from high-level SVG/illustration parsing on the host PC?",
+      "model_answer": "SVG files contain complex curves and metadata that are easy to parse on a PC, whereas the microcontroller needs a tight, predictable stream of simple line/step commands buffered in serial memory so stepper pulses never stutter while waiting on file parsing.",
+      "key_concepts": ["svg|parsing|pc", "buffer|serial", "microcontroller|step", "stutter|timing"],
+      "bullet_points": [
+        "Host PC converts SVG paths into simple G-code moves.",
+        "MCU keeps a small lookahead serial buffer so steppers run smoothly."
+      ]
+    },
+    {
+      "id": "lab_05",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["2-dof", "calibration", "serial"],
+      "prompt": "On a 2-DOF coplanar servo plotter driven over a compact serial byte protocol, why is manual pulse-width calibration needed and what causes inherent pen wobble?",
+      "model_answer": "Servo horns are rarely mounted at exact 0-degree alignment and each servo's internal potentiometer varies slightly, so manual calibration maps real measured angles to exact pulse widths. Inherent rotational wobble comes from plastic gear backlash, hobby servo deadband/jitter, and cantilevered arm flex.",
+      "key_concepts": ["calibration|horn|offset", "pulse width", "backlash|gear", "wobble|flex|jitter"],
+      "bullet_points": [
+        "Compact serial byte framing (e.g., 1-2 bytes per angle) keeps latency low.",
+        "Coplanar 2-DOF arms amplify small shoulder gear play at the pen tip."
+      ]
+    },
+    {
+      "id": "lab_06",
+      "type": "mcq",
+      "difficulty": "medium",
+      "tags": ["guarded control", "sensors", "mobile platform"],
+      "prompt": "On a guarded-control mobile platform, why pair a front laser ToF sensor, a rear ultrasonic sensor, and bottom digital IR reflectance sensors?",
+      "options": [
+        "Front ToF gives tight forward obstacle distance, rear ultrasonic covers wide backing-up zones, and bottom IR detects floor tape boundaries or table drop-offs",
+        "Bottom IR sensors measure Wi-Fi signal strength",
+        "Rear ultrasonic sensors read color barcodes on the ceiling",
+        "Front ToF sensors only work when driving backward"
+      ],
+      "correct_index": 0,
+      "explanation": "Each sensor covers a distinct hazard zone: narrow forward ToF avoids false triggers in doorways, wide rear sonar catches obstacles while reversing, and fast digital bottom IR trips on boundary lines or cliffs.",
+      "distractor_notes": [
+        "IR reflectance sees floor contrast/edges, not Wi-Fi; sonar has no color vision."
+      ]
+    },
+    {
+      "id": "lab_07",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["guarded control", "power", "sbc", "18650"],
+      "prompt": "Why do 18650 Li-ion packs on a mobile platform need a Battery Management System (BMS) and buck converter, and why must an onboard SBC shut down cleanly before power is cut?",
+      "model_answer": "Series 18650 cells need a BMS to balance cells and block over-discharge/short circuits, and a buck converter steps the ~11-12.6 V pack down to 5 V efficiently without overheating. Cutting power abruptly to an SBC risks corrupting open OS files on the SD card, so a clean shutdown command is triggered first; untethered scripts are launched in the background (e.g., nohup / &) so disconnecting SSH does not kill them.",
+      "key_concepts": ["bms|balance|over-discharge", "buck converter|5v", "sd card|corruption|shutdown", "background|nohup|ssh"],
+      "bullet_points": [
+        "Never run a Linux SBC directly off raw Li-ion cells without regulation.",
+        "Use `nohup ... &` or a systemd service for untethered field runs."
+      ]
+    },
+    {
+      "id": "lab_08",
+      "type": "hit_me",
+      "difficulty": "medium",
+      "tags": ["6-dof", "arm", "teaching mode"],
+      "prompt": "On a 6-DOF articulated arm, compare Position Control Mode vs. Zero-Gravity Teaching Mode, and explain why two valid endpoints can still fail mid-move.",
+      "model_answer": "Position control mode holds joints stiffly and drives to commanded X/Y/Z/Roll/Pitch/Yaw poses via internal IK. Zero-gravity teaching mode compensates for arm weight so a human can guide the wrist by hand to record waypoints. Even when start and end poses are legal, interpolating joints independently can swing links through the table or hit illegal intermediate wrist orientations.",
+      "key_concepts": ["position control|ik", "zero-grav|teaching|by hand", "intermediate|orientation", "collision|table"],
+      "bullet_points": [
+        "After an emergency stop, clear the hardware/software fault state before re-enabling motion.",
+        "Always calibrate gripper width offset so '0 mm' matches actual finger closure."
+      ]
+    },
+    {
+      "id": "lab_09",
+      "type": "scenario",
+      "difficulty": "hard",
+      "tags": ["6-dof", "guarded control", "lab troubleshooting"],
+      "prompt": "Troubleshoot a 6-DOF Arm & Guarded Mobile Platform Integration",
+      "scenario_context": "A 6-DOF arm is taught two cup-pickup waypoints in zero-gravity mode; both endpoints look fine, yet during playback the arm tips the cup sideways mid-air and trips an E-stop. Meanwhile, the mobile base stops running its Python patrol script the moment the laptop closes SSH.",
+      "parts": [
+        "Explain why the cup tipped mid-air between two valid endpoints and how to clear/fix the E-stop playback.",
+        "Explain why the mobile base script died when SSH closed and how to run it untethered safely.",
+        "Explain how resumable vs. cancellable guarded maneuvers should behave when a person blocks the base."
+      ],
+      "rubric_items": [
+        "Identifies joint-space interpolation passing through illegal intermediate orientations; recommends adding intermediate waypoints or Cartesian orientation-locked planning.",
+        "Notes clearing the E-stop fault state explicitly before re-arming motors.",
+        "Explains SSH SIGHUP kills foreground processes; fix with `nohup ... &`, screen/tmux, or systemd service.",
+        "Distinguishes resumable maneuvers (pause for temporary obstacle, resume path) vs. cancellable maneuvers (abort safely if blocked too long or overridden) plus clean SBC shutdown."
+      ],
+      "model_solution": "1) Mid-air cup tip: Joint-space interpolation moves each joint independently, swinging the wrist through tilted intermediate poses even when endpoints are upright. Add intermediate orientation-checked waypoints (or Cartesian linear moves) and clear the E-stop error flag before re-running.\n2) Script dying on SSH exit: Closing SSH sends SIGHUP to foreground terminal processes. Launch the script in the background with `nohup python3 patrol.py &` (or a systemd service) so it runs untethered.\n3) Guarded maneuvers: Pause resumable moves when a temporary obstacle triggers front ToF, and cancel/abort cleanly if the obstacle persists or a cliff/boundary IR sensor fires."
+    },
+    {
+      "id": "lab_10",
+      "type": "scenario",
+      "difficulty": "medium",
+      "tags": ["part sorter", "gantry", "lab design"],
+      "prompt": "Diagnose a Lab Part-Sorter & Dual-Z Gantry Bench",
+      "scenario_context": "On a lab bench, a camera-based part sorter misses parts whenever overhead room lights flicker, and a dual-Z gantry plotter drags its nozzle on the left side of the bed even though the right-side Z limit switch homed cleanly.",
+      "parts": [
+        "Fix the part-sorter vision pipeline without relying on fragile RGB thresholds or static background subtraction.",
+        "Diagnose why the dual-Z gantry tilted on the left side and propose two hardware/firmware fixes."
+      ],
+      "rubric_items": [
+        "Replaces raw RGB thresholds with HSV/normalized color + local shroud/lighting and convex-hull shape isolation.",
+        "Explains why static background subtraction fails under flickering lights.",
+        "Diagnoses dual-Z stepper desync (only one side has a Z limit switch, so the unmonitored left screw sagged when motors disabled).",
+        "Proposes mechanically tying both Z screws with a timing belt, or adding a second Z limit switch / bed-level probe."
+      ],
+      "model_solution": "1) Part sorter: Flickering ambient light breaks static background subtraction and raw RGB boxes. Add a constant local LED light/shroud, lock camera exposure/white balance, segment in HSV, and wrap blobs with a convex hull for reliable shape isolation.\n2) Dual-Z tilt: With only one Z endstop on the right, the left lead screw can drop slightly whenever stepper power turns off. Link both Z screws with a closed timing belt so they stay locked together, or add independent dual Z endstops / an automatic bed-leveling probe."
+    }
+  ]
+}

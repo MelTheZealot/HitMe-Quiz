@@ -15,6 +15,7 @@ class TopicPack:
         order: int,
         questions: List[Question],
         enabled: bool = True,
+        default_enabled: bool = True,
     ) -> None:
         self.pack_id = pack_id
         self.title = title
@@ -22,6 +23,7 @@ class TopicPack:
         self.order = order
         self.questions = questions
         self.enabled = enabled
+        self.default_enabled = default_enabled
 
     def count_by_type(self, q_type: str) -> int:
         """Return the number of questions matching a given type."""

@@ -1,3 +1,3 @@
 """Application version constant for HitMe Quiz."""
 
-APP_VERSION = "v1.2.1"
+APP_VERSION = "v1.3.0"
